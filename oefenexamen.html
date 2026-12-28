@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AB-731 Oefenexamen</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky exam bar, question sheet on the left, 10x10 question map on the right (stacks under on phones) */
+:root{
+  --bg:#eef1f5; --sheet:#ffffff; --ink:#18212d; --muted:#5b6778; --line:#d6dce5; --soft:#f4f6f9;
+  --accent:#1f5f8b; --accent-ink:#ffffff; --accent-soft:#e3eef7;
+  --dot:#c9d3df; --glow:#dbe7f2; --ok:#1d7a4c; --ok-soft:#e2f3ea; --bad:#b4372f; --bad-soft:#fbe6e4; --flag:#b7791f; --flag-soft:#fbf0dc;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --sheet:#171e28; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2a3443; --soft:#1d2531;
+  --accent:#5aa2d6; --accent-ink:#08121b; --accent-soft:#1b3347;
+  --dot:#243040; --glow:#14202d; --ok:#4cc38a; --ok-soft:#14301f; --bad:#ef7a70; --bad-soft:#3a1b19; --flag:#e3a948; --flag-soft:#3a2c14;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --sheet:#171e28; --ink:#e6ebf2; --muted:#9aa6b6; --line:#2a3443; --soft:#1d2531;
+  --accent:#5aa2d6; --accent-ink:#08121b; --accent-soft:#1b3347;
+  --dot:#243040; --glow:#14202d; --ok:#4cc38a; --ok-soft:#14301f; --bad:#ef7a70; --bad-soft:#3a1b19; --flag:#e3a948; --flag-soft:#3a2c14;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px),linear-gradient(180deg,var(--glow),transparent 480px);background-size:24px 24px,100% 100%;background-attachment:fixed;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.seal{display:flex;gap:14px;align-items:center;margin:4px 0 14px;padding:12px;border:1.5px solid var(--ok);border-radius:12px;background:var(--ok-soft)}
+.seal svg{flex:none;width:76px;height:76px}
+.seal b{display:block;font-family:var(--f-display);font-size:1rem;color:var(--ink)}
+.seal span{font-size:.82rem;color:var(--muted)}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--sheet);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:1.05rem;letter-spacing:-.01em;margin-right:auto}
+.brand small{display:block;font-family:var(--f-body);font-weight:400;font-size:.78rem;color:var(--muted);letter-spacing:0}
+.stat{font-family:var(--f-mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b{color:var(--ink);font-weight:500}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:6px 12px;font-size:.85rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.prog{height:4px;background:var(--soft)}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px;padding-block:22px 60px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+@media (max-width:880px){.wrap{grid-template-columns:minmax(0,1fr)}}
+
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:26px clamp(18px,4vw,36px);min-width:0}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
+.qnum{font-family:var(--f-display);font-weight:700;font-size:1.5rem;letter-spacing:-.02em}
+.qnum span{color:var(--muted);font-weight:600;font-size:1rem}
+.chip{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.flagbtn{margin-left:auto;background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:.85rem;color:var(--muted)}
+.flagbtn[aria-pressed="true"]{background:var(--flag-soft);border-color:var(--flag);color:var(--flag)}
+.qtext{font-size:1.08rem;max-width:68ch;margin:0 0 10px}
+.req{margin:0 0 10px;padding-left:1.2em;max-width:66ch}
+.req li{margin:3px 0}
+.lead{font-weight:700;margin:6px 0 12px;max-width:68ch}
+.hint{font-size:.85rem;color:var(--muted);margin:2px 0 14px}
+
+.opts{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;transition:border-color .12s,background .12s}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-family:var(--f-mono);font-size:.85rem;border:1.5px solid var(--line);background:var(--sheet)}
+.opt.multi .k{border-radius:50%}
+.opt .tx{min-width:0;padding-top:2px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .k{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt:disabled{cursor:default;color:var(--ink);background:var(--soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .k{background:var(--ok);border-color:var(--ok);color:var(--sheet)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+
+.yn{display:grid;gap:10px}
+.ynrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft)}
+@media (max-width:560px){.ynrow{grid-template-columns:minmax(0,1fr)}}
+.ynrow.right{border-color:var(--ok);background:var(--ok-soft)}
+.ynrow.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.ynbtns{display:inline-flex;gap:6px}
+.ynbtns button{min-width:62px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--sheet)}
+.ynbtns button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ynbtns button:disabled{cursor:default;color:var(--ink)}
+.ynbtns button[aria-pressed="true"]:disabled{color:var(--accent-ink)}
+.fb{font-size:.85rem;font-weight:700;margin-top:4px}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:8px 16px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft)}
+@media (max-width:640px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mrow.right{border-color:var(--ok);background:var(--ok-soft)}
+.mrow.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.mrow select:disabled{opacity:1;color:var(--ink)}
+.mrow select{width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--sheet)}
+
+.verdict{margin-top:18px;padding:12px 14px;border-radius:10px;font-weight:700;display:flex;gap:10px;align-items:center}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)}
+.verdict.no{background:var(--bad-soft);color:var(--bad)}
+
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.btn{border-radius:9px;padding:9px 16px;border:1.5px solid var(--line);background:var(--sheet);font-weight:700}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.check{border-color:var(--accent);color:var(--accent)}
+.spacer{flex:1}
+.keys{font-size:.78rem;color:var(--muted);margin-top:12px}
+.keys kbd{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--soft)}
+
+.side{display:grid;gap:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 78px)}
+@media (max-width:880px){.side{position:static}}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:16px}
+.panel h2{font-family:var(--f-display);font-size:.95rem;margin:0 0 10px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cell{aspect-ratio:1;max-width:100%;border:1px solid var(--line);border-radius:5px;background:var(--soft);font-family:var(--f-mono);font-size:.66rem;padding:0;display:grid;place-items:center;position:relative;color:var(--muted)}
+.cell.ans{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.cell.cur{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+.cell.flag::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--flag)}
+.cell.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.cell.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.cell.out{opacity:.25}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:.75rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;border:1px solid var(--line);background:var(--soft)}
+.legend i.a{background:var(--accent-soft);border-color:var(--accent)}
+.legend i.f{background:var(--flag);border-color:var(--flag);border-radius:50%}
+.legend i.r{background:var(--ok-soft);border-color:var(--ok)}
+.legend i.w{background:var(--bad-soft);border-color:var(--bad)}
+.panel p{margin:0 0 10px;font-size:.88rem;color:var(--muted)}
+.stack{display:grid;gap:8px}
+.confirm{border:1.5px solid var(--flag);background:var(--flag-soft);border-radius:10px;padding:12px;font-size:.88rem}
+.confirm p{color:var(--ink);margin:0 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+
+.result{text-align:left}
+.score{font-family:var(--f-display);font-weight:700;font-size:2.6rem;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.score small{font-size:1rem;color:var(--muted);font-weight:600;letter-spacing:0}
+.pass{display:inline-block;margin:8px 0 12px;font-weight:700;font-size:.85rem;padding:3px 10px;border-radius:999px}
+.pass.ok{background:var(--ok-soft);color:var(--ok)} .pass.no{background:var(--bad-soft);color:var(--bad)}
+.brk{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+.brk td{padding:4px 0;border-bottom:1px solid var(--line)}
+.brk td:last-child{text-align:right;font-family:var(--f-mono)}
+@media (max-width:640px){.bar{position:static}.bar-in{gap:8px 14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand">AB-731 Oefenexamen<small>100 vragen · originele volgorde</small></div>
+    <div class="stat">Beantwoord <b id="sAns">0</b>/<b id="sTot">100</b></div>
+    <div class="stat">Tijd <b id="sTime">00:00</b></div>
+    <div class="seg" role="group" aria-label="Modus">
+      <button id="mExam" type="button" aria-pressed="true">Examen</button>
+      <button id="mPrac" type="button" aria-pressed="false">Oefenen</button>
+    </div>
+  </div>
+  <div class="prog"><i id="progBar"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+  <aside class="side">
+    <div class="panel" id="resultPanel" hidden></div>
+    <div class="panel">
+      <h2>Vragenoverzicht</h2>
+      <div class="grid" id="grid"></div>
+      <div class="legend">
+        <span><i></i>Open</span><span><i class="a"></i>Beantwoord</span><span><i class="f"></i>Gemarkeerd</span>
+        <span id="lgR" hidden><i class="r"></i>Goed</span><span id="lgW" hidden><i class="w"></i>Fout</span>
+      </div>
+    </div>
+    <div class="panel" id="submitPanel">
+      <h2>Inleveren</h2>
+      <p id="modeNote"></p>
+      <div class="stack" id="submitBox"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const Q = [{"n": 1, "t": "single", "q": "Your company manages an online catalog of office supplies. You plan to use a generative solution to create product descriptions for your company's website. The solution must meet the following requirements:", "o": ["Custom Azure machine learning model", "The researcher agent in Copilot", "An interactive AI agent", "A fine-tuned large language model (LLM)"], "a": 2, "r": ["Ensure that the descriptions can be posted immediately after they are created.", "Enable the selection and inclusion of product details in each description.", "Be fast and simple for non-technical staff to use.", "What is the best type of solution to use?"]}, {"n": 2, "t": "single", "q": "Your company plans to use generative AI to help build a website that will showcase various existing products. Which capability best describes the benefit of using generative AI for this project?", "o": ["Creating product descriptions based on product specifications", "Designing a new product", "Translating descriptions", "Analyzing sales data"], "a": 0, "r": []}, {"n": 3, "t": "multi", "q": "Your company wants to ensure that AI solutions are used responsibly and align with company values and compliance requirements. You need to establish governance principles for AI use. Which two actions should you perform?", "o": ["Allow each department to define its own AI governance principles", "Define accountability norms for AI decisions across business and technical teams", "Create a process to review AI initiatives for responsible AI alignment", "Assign governance only to engineering teams", "Focus governance only on sensitive data"], "a": [1, 2], "r": []}, {"n": 4, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["When you use poor quality or incomplete data, the model requires more time and cost to fix, retrain, and validate.", "AI models depend entirely on training data to learn patterns and relationships to generate outputs.", "If training data is not representative of real-world scenarios, the model will produce biased or inaccurate results."], "a": [true, true, true]}, {"n": 5, "t": "single", "q": "Your company plans to use GenAI to help summarize and analyze internal business documents. You need to recommend a solution to prevent GenAI from accessing confidential or classified information. What should you include in the recommendation?", "o": ["An information barrier (IB) policy", "Communication monitoring", "A data retention policy", "Data governance"], "a": 3, "r": []}, {"n": 6, "t": "single", "q": "Your company sells hiking and camping gear online. You need a GenAI solution that can interact with customers and ask questions about their needs. What should you include in the solution?", "o": ["A chatbot", "Predictive AI", "Computer vision", "A recommendation engine"], "a": 0, "r": []}, {"n": 7, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Azure AI Search", "Microsoft Graph", "Purview", "SharePoint"], "a": 1, "r": ["When you use Copilot connectors to connect external content to [ _____ ], your users can find, summarize, and learn from LOB data by using natural language prompts."]}, {"n": 8, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Batch API", "Provisioned PTUs (Provisioned Throughput Units)", "Standard on-demand"], "a": 1, "r": ["An organization that runs continuous large-scale workloads with Azure OpenAI models should choose the [ _____ ] pricing model."]}, {"n": 9, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Copilot in Outlook automatically sends follow-up replies without user confirmation.", "Copilot can analyze emails and surface tasks mentioned in them.", "Copilot can summarize long email threads and highlight important action items and deadlines."], "a": [false, true, true]}, {"n": 10, "t": "single", "q": "You have a business that uses an AI solution to process loan applications. You discover that the solution rejects the application of all applicants older than 60 years of age. Which Microsoft responsible AI principle is this violating?", "o": ["Accountability", "Transparency", "Reliability and safety", "Fairness"], "a": 3, "r": []}, {"n": 11, "t": "matching", "q": "Match each description to the appropriate Microsoft responsible AI principle (Fairness, Reliability and safety, Privacy and security, Inclusiveness, Transparency, Accountability):", "s": ["Protecting personal information and applying strong safeguards.", "Making AI solutions understandable by explaining how and why decisions are made.", "Designing AI solutions that are accessible to people of all abilities and experiences.", "Involving human oversight in AI systems to ensure humans remain responsible for decisions."], "a": ["Privacy and security", "Transparency", "Inclusiveness", "Accountability"], "p": ["Fairness", "Reliability and safety", "Privacy and security", "Inclusiveness", "Transparency", "Accountability"]}, {"n": 12, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["RAG architectures require that a large language model be retrained on proprietary data.", "RAG grounds a language model to produce more factual and context-relevant responses.", "RAG retrieves information from external knowledge sources at runtime instead of relying solely on the pre-trained weights of a model."], "a": [false, true, true]}, {"n": 13, "t": "single", "q": "Your company is deploying Copilot. The deployment must provide users with access to the Researcher agent to search across data in Microsoft SharePoint. You need to recommend a licensing plan. What should you recommend?", "o": ["A Microsoft 365 Copilot per-user add-on license", "Pay-as-you-go", "A Microsoft 365 subscription entitlement (standard E3/E5)", "A usage-based consumption license in Azure"], "a": 0, "r": []}, {"n": 14, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Creates visual dashboards in Power BI", "Generates pivot tables and performs forecasting in Excel", "Performs complex data analysis and code execution", "Uses reasoning capabilities to generate deep insights based on organizational data and the web"], "a": 3, "r": ["The Researcher agent in Microsoft 365 Copilot:"]}, {"n": 15, "t": "single", "q": "You plan to meet with stakeholders to discuss how GenAI can benefit your company. You need to provide a relevant description of GenAI during the meeting. Which description should you use?", "o": ["GenAI is designed to generate responses based on a user's natural language prompts", "GenAI is designed specifically to translate documents into other languages", "GenAI predicts future trends based on historical numerical data", "GenAI recommends products based on customer browsing behavior"], "a": 0, "r": []}, {"n": 16, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Storage capacity of the underlying model", "Accuracy and relevance of AI-generated responses", "Speed of foundational model pre-training"], "a": 1, "r": ["Effective prompt engineering increases the [ _____ ]."]}, {"n": 17, "t": "single", "q": "Your company uses a GenAI solution. You need to improve the quality of responses by using grounding. Which statement accurately describes how grounding improves accuracy and relevancy?", "o": ["Incorporates diverse perspectives into model training", "Explains how models generate content internally", "Anchors the responses in specific data sources", "Evaluates the architectural strengths and weaknesses of the model"], "a": 2, "r": []}, {"n": 18, "t": "single", "q": "Your company uses Microsoft 365 Copilot. You identify several business processes that require custom workflows and specialized automation. You need to recommend a solution that extends Copilot capabilities while minimizing development effort and cost. What should you recommend?", "o": ["Build custom models in Microsoft Foundry", "Build custom Copilot connectors", "Build complex agents in the full experience of Copilot Studio", "Build a declarative agent by using the light experience of Microsoft Copilot Studio"], "a": 3, "r": []}, {"n": 19, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Compiles background research across public search engines", "Uses structured data and provides insights by using text, charts, tables, and other visuals", "Generates audio summaries of meetings", "Answers employee FAQs via an HR conversational interface"], "a": 1, "r": ["The Analyst agent in Microsoft 365 Copilot:"]}, {"n": 20, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["A manufacturer can use Azure Vision in Foundry tools to identify product defects on an assembly line.", "A logistics company can use Azure Vision in Foundry tools to recognize package shipping labels via OCR.", "The HR department at your company can only use Azure Vision in Foundry tools to extract written content from Microsoft Word files."], "a": [true, true, false]}, {"n": 21, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Azure Language in Foundry tools", "Azure AI Search", "Azure Vision in Foundry tools", "Azure Document Intelligence in Foundry tools"], "a": 0, "r": ["[ _____ ] can analyze internal documents to detect personally identifiable information (PII) and redact the PII from the output."]}, {"n": 22, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Copilot can help users compose professional emails and summarize conversations.", "When prompted, Copilot can autonomously update a spreadsheet that contains sales data without user confirmation.", "Copilot can summarize recent updates in business documents, spreadsheets, and presentations."], "a": [true, false, true]}, {"n": 23, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Data classification", "Data compliance", "Data loss prevention (DLP)", "Data security"], "a": 3, "r": ["When Copilot accesses company data using the principle of least privilege, this is an example of a [ _____ ] control."]}, {"n": 24, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["GenAI can be used in the automation of complex workflows.", "GenAI can be used to generate new content such as text, images, and music.", "GenAI is best suited to perform mathematical calculations and solve complex numerical equations."], "a": [true, true, false]}, {"n": 25, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Ensure consistent and equitable results across all hardware architectures", "Increase trust in fully autonomous systems without human oversight", "Promote the ethical and accountable use of AI", "Standardize code development practices across developer teams"], "a": 2, "r": ["Adopting Microsoft responsible AI principles is important for the organization because the principles [ _____ ]."]}, {"n": 26, "t": "single", "q": "Your company has a Microsoft 365 subscription and uses M365 Copilot chat. Some users need to build and use declarative agents that can access work data. Which type of license should you recommend for these users?", "o": ["A Microsoft 365 Copilot add-on license", "A Microsoft Copilot Studio standalone user license", "A Copilot chat pay-as-you-go plan"], "a": 0, "r": []}, {"n": 27, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Microsoft Foundry helps organizations securely build and manage GenAI solutions in a governed environment.", "Microsoft Foundry provides built-in scalability to enable organizations to expand AI workloads as usage increases.", "Microsoft Foundry can be used for image recognition and computer vision tasks."], "a": [true, true, true]}, {"n": 28, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Integrating AI tools into IT production pipelines", "Fixing syntax errors in generated code output", "Designing and pre-training base foundation models", "Crafting clear instructions to guide GenAI solutions in generating context-appropriate content"], "a": 3, "r": ["Prompt engineering is the process of [ _____ ]."]}, {"n": 29, "t": "single", "q": "Your company plans to build a GenAI solution based on internal data. You recommend using Foundry as a starting point to develop and manage the solution. What is the key benefit of using Foundry for this project?", "o": ["It provides a scalable platform for developing and deploying GenAI solutions", "It completely removes the need to select and configure foundation models", "It is exclusively intended for non-technical business users", "It is purely a no-code visual workflow designer"], "a": 0, "r": []}, {"n": 30, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Analyze historical numerical trends and classify database records", "Make statistical predictions based on time-series records", "Create new content such as text, images, or code"], "a": 2, "r": ["The primary goal of GenAI is to [ _____ ]."]}, {"n": 31, "t": "single", "q": "Your company uses generative AI to assist with content creation and customer interactions. You need to evaluate whether Azure Machine Learning can add value. For which use case should you use Azure Machine Learning?", "o": ["Predicting customer retention (churn)", "Creating product descriptions from images", "Generating ad copy for marketing campaigns", "Summarizing customer service chat transcripts"], "a": 0, "r": []}, {"n": 32, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Lack of trust in the security and accuracy of AI solutions is a common barrier to AI adoption.", "AI adoption efforts often fail when organizations overlook the importance of high-quality data.", "AI adoption is more successful when implemented in collaboration with business and compliance stakeholders."], "a": [true, true, true]}, {"n": 33, "t": "single", "q": "Your company plans to use an AI-powered solution to analyze customer feedback for insights related to future product designs. You need to mitigate the privacy risk associated with the solution. What is the best approach?", "o": ["Delete all customer feedback immediately after running the initial prompt", "Retain complete customer identities linked to feedback entries for auditing", "Defer privacy evaluations until after system deployment", "Anonymize the source data to remove customer personally identifiable information (PII) from the feedback"], "a": 3, "r": []}, {"n": 34, "t": "single", "q": "Your company creates a custom Azure Machine Learning model that uses a generative AI assistant. The model initially delivers strong results. However, 6 months later, the model predictions become noticeably less accurate. What is the most likely cause?", "o": ["The model requires additional compute resources", "The input data changed over time (data/concept drift)", "The model was trained incorrectly during the initial setup"], "a": 1, "r": []}, {"n": 35, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Azure AI Search", "Azure OpenAI", "Azure Machine Learning", "Microsoft Foundry"], "a": 2, "r": ["You use [ _____ ] to train a model that will forecast product demand based on historical sales data."]}, {"n": 36, "t": "single", "q": "Your company uses a non-reasoning generative AI model to create textual content. You discover that the model's responses are inconsistent and do not meet expectations. You need to improve the prompts. What should you do?", "o": ["Provide dozens of complex, edge-case examples in every prompt", "Add the context, sources, and expectations to the prompts", "Replace plain business terms with complex technical jargon", "Restrict prompts to a single, ultra-concise sentence without background info"], "a": 1, "r": []}, {"n": 37, "t": "single", "q": "You have a historical dataset containing 1,000 records. You need an AI solution that can analyze the data to identify patterns and predict future outcomes. What should you include in the solution?", "o": ["Microsoft Foundry", "Azure Document Intelligence in Foundry tools", "Azure Machine Learning", "Azure Content Understanding in Foundry tools"], "a": 2, "r": []}, {"n": 38, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Copilot provides a single AI app that has identical features and experiences across all Microsoft products.", "Copilot delivers AI capabilities for business users who use Microsoft 365 apps.", "Microsoft Security Copilot helps companies understand risk and organizational security posture."], "a": [false, true, true]}, {"n": 39, "t": "single", "q": "Your company plans to adopt AI across multiple business units. You need to ensure that all AI projects align with company strategy and are implemented responsibly. What is the best approach?", "o": ["Allow each business unit to build independent, uncoordinated AI implementations", "Restrict all AI decisions strictly to the IT infrastructure team", "Outsource all AI oversight to a third-party contractor", "Establish an AI council to provide guidance, oversight, and coordination"], "a": 3, "r": []}, {"n": 40, "t": "single", "q": "Your company stores hundreds of internal business reports. You need to recommend a generative AI solution that uses an agent to answer questions based on the content in the reports. What should you include in the recommendation?", "o": ["Natural Language Processing (NLP)", "Azure Machine Learning", "Retrieval-Augmented Generation (RAG)", "Generative Adversarial Network (GAN)"], "a": 2, "r": []}, {"n": 41, "t": "matching", "q": "Recommend the appropriate pre-built Azure AI capability for each task:", "s": ["Extract information from invoices and credit notes.", "Identify discussion topics in customer service call recordings.", "Detect customer sentiment and opinions from written feedback."], "a": ["Azure Document Intelligence in Foundry tools", "Azure Speech in Foundry tools", "Azure Language in Foundry tools"], "p": ["Azure Document Intelligence in Foundry tools", "Azure Language in Foundry tools", "Azure Speech in Foundry tools"]}, {"n": 42, "t": "single", "q": "Your company sells hiking and camping gear online. You need a GenAI solution that can interact with customers, ask questions about their needs, and escalate to a human agent if necessary. What should you use?", "o": ["A chatbot", "Predictive AI", "A recommendation engine", "Computer vision"], "a": 0, "r": []}, {"n": 43, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Azure Vision in Foundry tools can extract and analyze key phrases from PDF files.", "Azure Vision in Foundry tools can generate images based on natural language descriptions.", "Azure Document Intelligence in Foundry tools can be used to automate the processing of invoices and credit notes."], "a": [false, false, true]}, {"n": 44, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Prescriptive", "Predictive", "Generative"], "a": 2, "r": ["A [ _____ ] AI solution recognizes patterns in large and complex datasets to create new and original content."]}, {"n": 45, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Copilot enables users to search across emails, files, chats, meetings, and connected apps by using natural language queries.", "Copilot provides data protection to help ensure that user prompts and chat data are secure.", "Copilot is included by default in all Microsoft 365 subscriptions."], "a": [true, true, false]}, {"n": 46, "t": "single", "q": "Your company's HR department spends significant time answering repetitive questions and updating policy documents. You need a solution that can automate employee interactions, respond to HR-related questions, and connect to internal business data sources. What should you recommend?", "o": ["Microsoft Security Copilot", "Microsoft Copilot Studio", "Microsoft 365 Copilot", "Microsoft Copilot in Azure"], "a": 1, "r": []}, {"n": 47, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Larger datasets can increase the cost of a GenAI solution that uses an Azure Machine Learning workspace.", "The cost of consuming Azure OpenAI models is primarily determined by the number of input and output tokens processed.", "The cost of a custom generative AI solution always remains the same regardless of model version or capability used."], "a": [true, true, false]}, {"n": 48, "t": "single", "q": "You need to recommend a service that supports indexing information and knowledge mining by extracting insights from documents. What should you recommend?", "o": ["Microsoft Foundry", "Azure Vision in Foundry tools", "Azure Document Intelligence in Foundry tools", "Azure AI Search"], "a": 3, "r": []}, {"n": 49, "t": "single", "q": "Your company uses a fine-tuned GenAI solution. You discover that some generated responses include inappropriate or exclusionary language based on ableist assumptions. You need to prevent inappropriate responses while minimizing costs. What should you do?", "o": ["Upgrade to an expensive larger next-generation model", "Apply a content moderation filter", "Retrain and fine-tune the entire model from scratch", "Manually enforce toxic responses in system prompts"], "a": 1, "r": []}, {"n": 50, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["A generative AI model guarantees factually accurate responses if the model is trained on a sufficiently large dataset.", "Content filtering and responsible AI safeguards help a generative AI model generate safe and inoffensive content.", "A generative AI model always produces fair and unbiased results when the training data has been properly prepared and reviewed for fairness."], "a": [false, true, false]}, {"n": 51, "t": "single", "q": "What is considered a best practice when forming an AI adoption team in an enterprise environment?", "o": ["Focus exclusively on IT engineering and project management in the initial phase", "Select hardware vendors and compute procurement before defining business needs", "Include representatives from legal, leadership, and business units to align AI initiatives with organizational priorities", "Restrict membership strictly to data scientists and AI engineers"], "a": 2, "r": []}, {"n": 52, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["You can use Azure Language in Foundry tools to analyze the sentiment of customer reviews.", "You can use Azure Language in Foundry tools to translate internal reports into multiple languages.", "You can use Azure Language in Foundry tools to extract text from scanned paper documents."], "a": [true, true, false]}, {"n": 53, "t": "matching", "q": "What should you use for each task?", "s": ["Extracting structured data from forms and invoices.", "Summarizing written content from business reports.", "Generating descriptive captions/text for uploaded images."], "a": ["Azure Document Intelligence in Foundry tools", "Azure Language in Foundry tools", "Azure Vision in Foundry tools"], "p": ["Azure Document Intelligence in Foundry tools", "Azure Language in Foundry tools", "Azure Vision in Foundry tools"]}, {"n": 54, "t": "single", "q": "Which information in Microsoft Graph can Microsoft 365 Copilot use by default?", "o": ["Emails, files, meetings, and chats in Microsoft 365", "Unindexed on-premises file shares", "Personal social media accounts", "Unconnected public web forums"], "a": 0, "r": []}, {"n": 55, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["A barrier to AI adoption can include data limitations and a lack of AI readiness and skills.", "Organizations often struggle with AI adoption because they prioritize technology selection before defining clear business use cases.", "A lack of cross-functional collaboration is a common barrier to AI adoption."], "a": [true, true, true]}, {"n": 56, "t": "single", "q": "Company executives want to understand how Microsoft responsible AI principles support long-term goals. Which benefit best demonstrates the importance of responsible AI?", "o": ["Eliminates the requirement for executive governance and review", "Enhances stakeholder trust and fosters sustainable AI adoption throughout the organization", "Guarantees 100% factual accuracy in all generative outputs", "Removes data protection constraints to speed up development"], "a": 1, "r": []}, {"n": 57, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["To use Copilot chat in any capacity, users must always have a full Microsoft 365 Copilot add-on license.", "Copilot chat provides context-aware assistance in M365 apps.", "Copilot chat can only access information in currently open files and read emails."], "a": [false, true, false]}, {"n": 58, "t": "single", "q": "Which statement accurately describes the difference between a pre-trained generative AI model and a fine-tuned generative AI model?", "o": ["Pre-trained models require labeled domain data, while fine-tuned models do not", "Fine-tuning takes more time and compute resources than pre-training a base model", "A pre-trained model is trained on broad datasets, while a fine-tuned model is adapted to perform well on a narrower domain-specific dataset", "Pre-trained models are specialized, while fine-tuned models are generic"], "a": 2, "r": []}, {"n": 59, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Microsoft Foundry provides a unified platform for developers and data professionals to create custom end-to-end AI solutions.", "Microsoft Foundry provides a unified platform primarily designed for low-code developers and business users.", "You need a Microsoft 365 Copilot license to access Microsoft Foundry services."], "a": [true, false, false]}, {"n": 60, "t": "single", "q": "Your company deploys an AI-powered loan approval solution that enables applicants to request an explanation as to why their loan application was denied. Which Microsoft responsible AI principle is this an example of?", "o": ["Fairness", "Privacy and security", "Transparency", "Inclusiveness"], "a": 2, "r": []}, {"n": 61, "t": "multi", "q": "Your company is developing an AI-powered customer support agent. You need to ensure that the solution follows Microsoft responsible AI principles. Which two actions should you perform?", "o": ["Retain all raw customer transcripts indefinitely without governance", "Test the agent to ensure that responses are inclusive and culturally sensitive", "Make the agent operate fully autonomously without any human escalation paths", "Ensure the agent is designed to execute unrelated tasks", "Provide a clear disclaimer that users are interacting with an AI solution"], "a": [1, 4], "r": []}, {"n": 62, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["A generative AI solution is well suited to predict next quarter's numerical sales trends.", "A generative AI solution can summarize lengthy policy documents.", "A generative AI solution can create product descriptions from product specifications."], "a": [false, true, true]}, {"n": 63, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Dedicated engineering teams designing deep learning models", "IT platform teams building server infrastructure", "Executive boards setting company-wide risk regulations", "Users who advocate for the value of AI by learning, sharing, and identifying use cases"], "a": 3, "r": ["An organization's AI champions program includes [ _____ ]."]}, {"n": 64, "t": "single", "q": "Your company plans to implement a proof of concept (PoC) agent that uses Azure OpenAI. The solution must start small and provide flexibility to scale usage as demand grows. Which pricing model should you use?", "o": ["M365 Copilot add-on", "Batch API", "Provisioned Throughput Units (PTUs)", "Standard on-demand"], "a": 3, "r": []}, {"n": 65, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Run a one-time company-wide awareness email campaign", "Establish a champions program for your company", "Restrict AI access to senior management", "Only track system usage metrics without providing support"], "a": 1, "r": ["An effective way to scale AI proficiency and adoption amongst employees is to [ _____ ]."]}, {"n": 66, "t": "single", "q": "Your company manages a website that publishes daily news articles. You need to recommend an AI solution that can analyze text and identify the main people, locations, and companies mentioned in the articles. What should you recommend?", "o": ["Azure Language in Foundry tools (Named Entity Recognition)", "Azure Vision in Foundry tools", "Content Safety in Foundry control plane", "Azure Speech in Foundry tools"], "a": 0, "r": []}, {"n": 67, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Documents", "Requests", "Tokens", "Words"], "a": 2, "r": ["The cost of using a generative AI language model is based typically on the number of [ _____ ] processed."]}, {"n": 68, "t": "single", "q": "What is the primary purpose of an AI governance council when preparing to adopt Microsoft 365 Copilot?", "o": ["To monitor employee screen time and inspect user chat logs", "To train end users on basic prompt drafting", "To handle code debugging and model weights optimization", "To guide strategy, provide oversight, and ensure cross-functional alignment for responsible AI adoption"], "a": 3, "r": []}, {"n": 69, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Users who want to reason over work data by using a natural language prompt in Microsoft 365 Copilot must have a Copilot add-on license.", "Microsoft 365 Copilot is included by default in Microsoft 365 E3 and Microsoft 365 E5 licenses.", "Some Microsoft 365 Copilot services (such as Copilot chat experiences) are available through a pay-as-you-go plan."], "a": [true, false, true]}, {"n": 70, "t": "single", "q": "Your company receives thousands of scanned invoices each month. You need to recommend an AI solution that can automatically extract key details such as invoice numbers, vendor names, and total amounts. What is the best solution?", "o": ["Azure Document Intelligence in Foundry tools", "Azure Vision in Foundry tools", "Azure AI Search", "Azure Machine Learning"], "a": 0, "r": []}, {"n": 71, "t": "matching", "q": "Match each business scenario to the appropriate AI solution design approach:", "s": ["Marketing team: Summarize emails and create presentations.", "HR team: Conversational agent for handling policy questions and leave requests.", "Manufacturing team: Predict machine maintenance schedules.", "Finance team: AI-powered access to ERP data using familiar Microsoft tools."], "a": ["Use Microsoft 365 Copilot", "Build with Microsoft Copilot Studio", "Build with Azure Machine Learning", "Extend with Microsoft 365 Copilot connectors"], "p": ["Build with Azure Machine Learning", "Build with Microsoft Copilot Studio", "Extend with Microsoft 365 Copilot connectors", "Use Microsoft 365 Copilot"]}, {"n": 72, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Prompt engineering involves specifying guidelines that help a generative AI model generate useful and accurate responses.", "The instruction is the part of the prompt that includes examples to show the AI what its response should look like.", "The context is the part of the prompt that helps a generative AI model understand which information to use when generating a response."], "a": [true, false, true]}, {"n": 73, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Configure and deploy infrastructure models in production", "Guide AI strategy, ensure responsible AI oversight, and promote alignment across business units", "Manage daily dataset data labeling and code testing"], "a": 1, "r": ["To ensure that your organization follows trustworthy AI principles, the organization should establish an AI governance council to [ _____ ]."]}, {"n": 74, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Allowing AI models to make autonomous decisions without human oversight supports the Microsoft responsible AI principle of accountability.", "Regularly testing AI models for fairness and inclusiveness helps ensure they align with Microsoft's responsible AI principles.", "Protecting user data and limiting access to personal information supports the Microsoft responsible AI principles of privacy and security."], "a": [false, true, true]}, {"n": 75, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Power Platform", "Microsoft Foundry", "Azure Machine Learning"], "a": 1, "r": ["[ _____ ] is a unified platform for enterprise AI development where you can build, customize, evaluate, and manage AI apps and models."]}, {"n": 76, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Prompt engineering changes how a generative AI foundation model was pre-trained.", "Prompt engineering focuses on designing clear, concise, and context-rich instructions.", "Effective prompt engineering involves maximizing the number of tokens used in each request."], "a": [false, true, false]}, {"n": 77, "t": "single", "q": "You need to create a custom Azure Machine Learning model. The data used to train the model is consistent and uniform. What should you do first in the machine learning lifecycle?", "o": ["Prepare the training data", "Evaluate the model", "Train the model", "Tune hyperparameters", "Deploy the model"], "a": 0, "r": []}, {"n": 78, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["A text-to-image generator can be used to translate content into other languages.", "A predictive analytics model can generate new marketing content for a company's online ads.", "A generative AI chatbot can engage customers in personalized conversations and recommend products."], "a": [false, false, true]}, {"n": 79, "t": "single", "q": "What is the key feature of Copilot that aligns with the Microsoft responsible AI principles of transparency, reliability, and safety?", "o": ["Automatically approving and posting all AI output without oversight", "Completely removing human review from content workflows", "Providing grounded, verifiable responses based on organizational data", "Allowing users to adjust underlying model weights"], "a": 2, "r": []}, {"n": 80, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["For a user to access organizational data from a mobile device, the user needs a Microsoft 365 Copilot license.", "To reason over your organizational data by using Graph in Copilot, you need an M365 Copilot license.", "To use the Analyst agent, you need an M365 Copilot license."], "a": [false, true, true]}, {"n": 81, "t": "matching", "q": "Match each business process to the appropriate Microsoft Copilot solution:", "s": ["Creating financial summaries and visual reports directly from Microsoft Excel workbooks.", "Building an autonomous agent using a low-code approach."], "a": ["Microsoft 365 Copilot", "Microsoft Copilot Studio"], "p": ["Microsoft 365 Copilot", "Microsoft Copilot Studio"]}, {"n": 82, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Microsoft 365 Copilot can amplify existing data governance challenges (such as over-permissioned files).", "Implementing Microsoft 365 Copilot automatically reduces data management costs.", "Microsoft 365 Copilot can help IT teams manage data risks when integrated with governance tools like Purview."], "a": [true, false, true]}, {"n": 83, "t": "single", "q": "You have a large language model that was pre-trained using public data. You want the LLM to generate responses that incorporate frequently updated proprietary content (such as internal documents and knowledge bases) without retraining the model. What should you recommend?", "o": ["Retrieval-Augmented Generation (RAG)", "Prompt engineering alone", "Content filtering", "Model fine-tuning"], "a": 0, "r": []}, {"n": 84, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Monitor enterprise network traffic in real time", "Create a Microsoft Word document", "Provision SharePoint storage architecture", "Modify administrative directory permissions in Entra ID"], "a": 1, "r": ["Microsoft 365 Copilot can be used to [ _____ ]."]}, {"n": 85, "t": "single", "q": "Which business requirement most closely relates to grounding a generative AI model?", "o": ["Providing automatic multilingual translations", "Monitoring daily server compute metrics", "Enabling multi-turn voice conversations", "Ensuring that verified company data sources are used for response generation"], "a": 3, "r": []}, {"n": 86, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Microsoft 365 Copilot helps users create and analyze content in Microsoft 365 apps.", "Microsoft Copilot Studio can only be used to customize Microsoft 365 Copilot and cannot build standalone agents.", "Microsoft Security Copilot uses AI to automatically assign sensitivity labels to documents."], "a": [true, false, false]}, {"n": 87, "t": "single", "q": "Your company stores thousands of reports across multiple systems. You recommend using Azure AI Search as part of a new GenAI solution. What is the key benefit of Azure AI Search in this scenario?", "o": ["Generates answers without ever referencing underlying enterprise data", "Queries and retrieves information from large collections of data by using natural language / semantic search", "Automates approval workflows across legacy systems", "Automatically re-trains base models without human intervention"], "a": 1, "r": []}, {"n": 88, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Uses a much smaller dataset", "Produces 100% accurate mathematical calculations", "Can produce new and original content"], "a": 2, "r": ["The main difference between generative AI and predictive AI is that generative AI [ _____ ]."]}, {"n": 89, "t": "single", "q": "You need to recommend a generative AI solution that processes both images and text, summarizes the design of a building, answers user questions about a building's design, and extracts information from blueprints (such as location of electrical, heating, and plumbing systems). What should you recommend?", "o": ["A multimodal solution", "An OCR solution", "A text completion solution", "A document summarization solution"], "a": 0, "r": []}, {"n": 90, "t": "single", "q": "Your company discovers that employees use personal ChatGPT accounts for work tasks, raising proprietary data leakage concerns. What is a key benefit of using Microsoft 365 Copilot instead of personal consumer AI accounts?", "o": ["It offers basic text autocomplete", "It generates creative ideas", "It translates emails into Spanish", "Accessing internal data in accordance with existing Microsoft 365 enterprise governance and security policies"], "a": 3, "r": []}, {"n": 91, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Data leakage", "Model inaccuracy (hallucination)", "Over-reliance", "Prompt injection"], "a": 1, "r": ["When a generative AI model produces output that seems realistic but contains incorrect information, the behavior is known as [ _____ ]."]}, {"n": 92, "t": "multi", "q": "Which two capabilities are directly supported in Microsoft Copilot Studio?", "o": ["Drafting and summarizing text natively inside Word and PowerPoint", "Customizing how agents behave and respond (conversation flows and topics)", "Triaging network threats inside Security Operations Centers", "Building agents that connect to business data and automate interactions", "Configuring retention and sensitivity labels in Purview"], "a": [1, 3], "r": []}, {"n": 93, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Microsoft 365 Copilot connectors enable you to index data from multiple external sources to make the data available in Copilot via Graph.", "You can build a custom Microsoft 365 Copilot connector when available pre-built connectors do not meet requirements.", "To use Microsoft 365 Copilot connectors, you must have a standalone Copilot Studio license."], "a": [true, true, false]}, {"n": 94, "t": "single", "q": "Select the answer that correctly completes the sentence:", "o": ["Guarantees 100% elimination of all errors", "Improves the accuracy and reliability of the predictions and outputs of AI", "Drastically increases model training speeds", "Quadruples local disk storage consumption"], "a": 1, "r": ["Using high-quality grounding data in a generative AI solution [ _____ ]."]}, {"n": 95, "t": "multi", "q": "Your company purchases Microsoft 365 Copilot. The sales department needs to find and summarize information across internal documents quickly. From which two data sources can the sales department obtain results by default?", "o": ["Microsoft OneDrive", "Unindexed on-premises file shares", "Microsoft SharePoint", "Microsoft Sway", "External third-party CRM without connectors"], "a": [0, 2], "r": []}, {"n": 96, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["Content filtering controls can prevent AI-generated responses from exposing confidential and sensitive information.", "AI-generated content can unintentionally reveal sensitive information if the GenAI model has access to unsecure data sources.", "To prevent data exposure, only the prompts entered by users must be protected by policies."], "a": [true, true, false]}, {"n": 97, "t": "single", "q": "Your company is reviewing a new AI solution before deploying it to ensure it follows Microsoft responsible AI principles. What is the best approach?", "o": ["Implement fully automated loan approval decisions with no human review", "Test the AI solution to identify and mitigate potential unfair or inconsistent outcomes in its outputs", "Evaluate only latency and hardware throughput metrics", "Maximally collect and store private demographic user data without consent"], "a": 1, "r": []}, {"n": 98, "t": "multi", "q": "Your company has an AI solution that uses a pre-built Azure OpenAI model to generate content. You need to reduce the cost of the solution while minimizing the impact on output quality. Which two actions should you perform?", "o": ["Switch to an alternate (smaller/cost-efficient) model", "Apply strict content moderation filters", "Optimize the prompts (reducing unnecessary token length)", "Decrease server hosting hours", "Fine-tune the base foundation model"], "a": [0, 2], "r": []}, {"n": 99, "t": "yesno", "q": "For each of the following statements, select Yes if the statement is true, otherwise select No:", "s": ["RAG requires model fine-tuning and parameter retraining.", "RAG is helpful when you need a generative AI solution that can access current, verifiable information.", "RAG enables you to get more relevant responses based on your organization's documents without retraining the base model."], "a": [false, true, true]}, {"n": 100, "t": "single", "q": "In which scenario is Azure Machine Learning most likely to deliver strategic value for an organization?", "o": ["Using historical sales data to forecast demand across product categories", "Digitizing paper receipts via optical character recognition", "Manually copying customer rows into Excel spreadsheets", "Sending static rule-based notification emails based on recipient country"], "a": 0, "r": []}];
+const LETTERS = "ABCDE";
+const KEY = "ai-copilot-oefenexamen-v1";
+const TYPE_LABEL = {single:"Meerkeuze", multi:"Twee antwoorden", yesno:"Yes / No", matching:"Koppelen"};
+
+let S;
+function fresh(order){
+  return {
+    ans: Q.map(blank), flags: [], cur: 0, mode: "exam", submitted: false,
+    checked: [], elapsed: 0, order: order || Q.map((_,i)=>i), confirm: false
+  };
+}
+function blank(q){
+  if(q.t==="single") return null;
+  if(q.t==="multi") return [];
+  return q.s.map(()=> q.t==="yesno" ? null : "");
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && Array.isArray(s.ans) && s.ans.length===Q.length) return Object.assign(fresh(), s, {confirm:false}); }
+  }catch(e){}
+  return fresh();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+S = load();
+
+/* ---------- logic ---------- */
+function answered(i){
+  const a = S.ans[i], q = Q[i];
+  if(q.t==="single") return a!==null;
+  if(q.t==="multi") return a.length===q.a.length;
+  if(q.t==="yesno") return a.every(v=>v!==null);
+  return a.every(v=>v!=="");
+}
+function correct(i){
+  const a = S.ans[i], q = Q[i];
+  if(q.t==="single") return a===q.a;
+  if(q.t==="multi") return a.length===q.a.length && q.a.every(x=>a.includes(x));
+  return q.a.every((v,k)=>a[k]===v);
+}
+const reveal = i => S.submitted || S.checked.includes(i);
+const locked = reveal;
+const pos = () => S.order.indexOf(S.cur);
+
+/* ---------- render ---------- */
+const $ = id => document.getElementById(id);
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+
+function renderSheet(){
+  const i = S.cur, q = Q[i], sh = $("sheet"), rv = reveal(i), lk = locked(i);
+  sh.innerHTML = "";
+  const head = el("div","qhead");
+  const num = el("div","qnum"); num.textContent = "Vraag " + q.n + " "; num.appendChild(el("span",null,"/ 100"));
+  head.append(num, el("span","chip",TYPE_LABEL[q.t]));
+  const fl = el("button","flagbtn", S.flags.includes(i) ? "Gemarkeerd" : "Markeer voor later");
+  fl.type="button"; fl.setAttribute("aria-pressed", S.flags.includes(i)); fl.onclick = toggleFlag;
+  head.appendChild(fl);
+  sh.appendChild(head);
+
+  sh.appendChild(el("p","qtext",q.q));
+  if(q.r && q.r.length){
+    const list = q.r.filter(l=>!isLead(l)), leads = q.r.filter(isLead);
+    if(list.length){ const ul=el("ul","req"); list.forEach(l=>ul.appendChild(el("li",null,l))); sh.appendChild(ul); }
+    leads.forEach(l=>sh.appendChild(el("p","lead",l)));
+  }
+
+  if(q.t==="single"||q.t==="multi"){
+    if(q.t==="multi") sh.appendChild(el("p","hint","Kies twee antwoorden. Elk goed antwoord is een deel van de oplossing."));
+    const ul = el("ul","opts");
+    q.o.forEach((o,k)=>{
+      const li=el("li"); const b=el("button","opt"+(q.t==="multi"?" multi":""));
+      b.type="button"; b.disabled = lk;
+      const chosen = q.t==="single" ? S.ans[i]===k : S.ans[i].includes(k);
+      const isRight = q.t==="single" ? q.a===k : q.a.includes(k);
+      if(rv){ if(isRight) b.classList.add("right"); else if(chosen) b.classList.add("wrong"); }
+      else if(chosen) b.classList.add("sel");
+      b.setAttribute("aria-pressed", chosen);
+      b.append(el("span","k",LETTERS[k]), el("span","tx",o));
+      b.onclick = ()=>pick(k);
+      li.appendChild(b); ul.appendChild(li);
+    });
+    sh.appendChild(ul);
+  }
+  else if(q.t==="yesno"){
+    const box = el("div","yn");
+    q.s.forEach((s,k)=>{
+      const row = el("div","ynrow"); const left = el("div"); left.appendChild(el("div",null,s));
+      const v = S.ans[i][k];
+      if(rv){
+        const ok = v===q.a[k]; row.classList.add(ok?"right":"wrong");
+        left.appendChild(el("div","fb "+(ok?"ok":"no"), ok ? "Goed" : "Juist antwoord: " + (q.a[k]?"Yes":"No")));
+      }
+      const btns = el("div","ynbtns");
+      [["Yes",true],["No",false]].forEach(([lab,val])=>{
+        const b=el("button",null,lab); b.type="button"; b.disabled=lk; b.setAttribute("aria-pressed", v===val);
+        b.onclick=()=>{ S.ans[i][k]=val; changed(); }; btns.appendChild(b);
+      });
+      row.append(left,btns); box.appendChild(row);
+    });
+    sh.appendChild(box);
+  }
+  else {
+    const box = el("div","yn");
+    q.s.forEach((s,k)=>{
+      const row = el("div","mrow"); const left = el("div"); left.appendChild(el("div",null,s));
+      const v = S.ans[i][k];
+      if(rv){
+        const ok = v===q.a[k]; row.classList.add(ok?"right":"wrong");
+        left.appendChild(el("div","fb "+(ok?"ok":"no"), ok ? "Goed" : "Juist antwoord: " + q.a[k]));
+      }
+      const sel = el("select"); sel.id = "m"+q.n+"_"+k; sel.disabled = lk; sel.setAttribute("aria-label","Antwoord voor: "+s);
+      const o0 = el("option",null,"Kies…"); o0.value=""; sel.appendChild(o0);
+      q.p.forEach(p=>{ const o=el("option",null,p); o.value=p; sel.appendChild(o); });
+      sel.value = v; sel.onchange = ()=>{ S.ans[i][k]=sel.value; changed(); };
+      row.append(left,sel); box.appendChild(row);
+    });
+    sh.appendChild(box);
+  }
+
+  if(rv){
+    const ok = correct(i);
+    sh.appendChild(el("div","verdict "+(ok?"ok":"no"), ok ? "Goed beantwoord" : (answered(i) ? "Niet goed." : "Antwoord bekeken.") + (q.t==="single"||q.t==="multi" ? " Het juiste antwoord is groen gemarkeerd." : " Het juiste antwoord staat per regel vermeld.")));
+  }
+
+  const nav = el("div","nav");
+  const p = pos();
+  const prev = el("button","btn","← Vorige"); prev.type="button"; prev.disabled = p<=0; prev.onclick=()=>go(-1);
+  nav.appendChild(prev);
+  if(!S.submitted && !S.checked.includes(i)){
+    const c = el("button","btn check", answered(i) ? "Controleer en toon antwoord" : "Toon juiste antwoord"); c.type="button";
+    c.onclick=showAnswer;
+    nav.appendChild(c);
+  }
+  nav.appendChild(el("span","spacer"));
+  const next = el("button","btn primary", p>=S.order.length-1 ? "Laatste vraag" : "Volgende →"); next.type="button";
+  next.disabled = p>=S.order.length-1; next.onclick=()=>go(1);
+  nav.appendChild(next);
+  sh.appendChild(nav);
+
+  const keys = el("div","keys");
+  keys.innerHTML = "Sneltoetsen: <kbd>←</kbd> <kbd>→</kbd> navigeren · <kbd>A</kbd>–<kbd>E</kbd> antwoord kiezen · <kbd>M</kbd> markeren · <kbd>T</kbd> toon antwoord";
+  sh.appendChild(keys);
+}
+function isLead(l){ return /\?\s*$|:\s*$|\[ _____ \]/.test(l); }
+
+function renderGrid(){
+  const g = $("grid"); g.innerHTML="";
+  Q.forEach((q,i)=>{
+    const b = el("button","cell",q.n); b.type="button";
+    if(!S.order.includes(i)) b.classList.add("out");
+    if(reveal(i)) b.classList.add(correct(i)?"right":"wrong");
+    else if(answered(i)) b.classList.add("ans");
+    if(S.flags.includes(i)) b.classList.add("flag");
+    if(i===S.cur) b.classList.add("cur");
+    b.setAttribute("aria-label","Vraag "+q.n);
+    b.onclick = ()=>{ if(!S.order.includes(i)) return; S.cur=i; changed(true); };
+    g.appendChild(b);
+  });
+  $("lgR").hidden = $("lgW").hidden = !(S.submitted || S.checked.length);
+}
+
+function renderTop(){
+  const n = S.order.filter(answered).length;
+  $("sAns").textContent = n; $("sTot").textContent = S.order.length;
+  $("progBar").style.width = (n/S.order.length*100)+"%";
+  $("mExam").setAttribute("aria-pressed", S.mode==="exam");
+  $("mPrac").setAttribute("aria-pressed", S.mode==="practice");
+  $("mExam").disabled = $("mPrac").disabled = S.submitted;
+  $("modeNote").textContent = S.submitted ? "Ingeleverd. Bekijk per vraag wat goed en fout was."
+    : S.mode==="exam" ? "Examenmodus: je ziet de juiste antwoorden na het inleveren, of per vraag via 'Toon juiste antwoord'."
+    : "Oefenmodus: bekijk per vraag het juiste antwoord met de knop onder de antwoorden.";
+  tick(true);
+}
+
+function renderSubmit(){
+  const box = $("submitBox"); box.innerHTML="";
+  if(!S.submitted){
+    if(S.confirm){
+      const open = S.order.filter(i=>!answered(i)).length;
+      const c = el("div","confirm");
+      c.appendChild(el("p",null, open ? `Je hebt nog ${open} ${open===1?"vraag":"vragen"} open. Open vragen tellen als fout. Toch inleveren?` : "Alle vragen zijn beantwoord. Examen inleveren?"));
+      const row = el("div","row");
+      const y = el("button","btn primary","Ja, inleveren"); y.type="button"; y.onclick=submit;
+      const n = el("button","btn","Terug"); n.type="button"; n.onclick=()=>{S.confirm=false; renderSubmit();};
+      row.append(y,n); c.appendChild(row); box.appendChild(c);
+    } else {
+      const b = el("button","btn primary","Examen inleveren"); b.type="button"; b.onclick=()=>{S.confirm=true; renderSubmit();};
+      box.appendChild(b);
+    }
+    const fl = S.flags.filter(i=>S.order.includes(i));
+    if(fl.length){
+      const f = el("button","btn",`Naar gemarkeerde vraag (${fl.length})`); f.type="button";
+      f.onclick=()=>{ const nx = fl.find(i=>S.order.indexOf(i)>pos()) ?? fl[0]; S.cur=nx; changed(true); };
+      box.appendChild(f);
+    }
+  } else {
+    const wrong = S.order.filter(i=>!correct(i));
+    if(wrong.length){
+      const w = el("button","btn primary",`Foute vragen opnieuw (${wrong.length})`); w.type="button";
+      w.onclick=()=>restart(wrong); box.appendChild(w);
+      const nx = el("button","btn","Naar volgende foute vraag"); nx.type="button";
+      nx.onclick=()=>{ const n = wrong.find(i=>S.order.indexOf(i)>pos()) ?? wrong[0]; S.cur=n; changed(true); };
+      box.appendChild(nx);
+    }
+  }
+  const r = el("button","btn","Opnieuw beginnen (alle 100)"); r.type="button"; r.onclick=()=>restart(null);
+  box.appendChild(r);
+}
+
+function renderResult(){
+  const p = $("resultPanel");
+  if(!S.submitted){ p.hidden=true; return; }
+  p.hidden=false; p.innerHTML="";
+  const tot = S.order.length, ok = S.order.filter(correct).length, pct = Math.round(ok/tot*100);
+  p.appendChild(el("h2",null,"Resultaat"));
+  const sc = el("div","score"); sc.textContent = pct+"% "; sc.appendChild(el("small",null,`${ok} van ${tot} goed`)); p.appendChild(sc);
+  p.appendChild(el("span","pass "+(pct>=70?"ok":"no"), pct>=70 ? "Boven de 70%-grens" : "Onder de 70%-grens"));
+  if(pct>=70){
+    const s = el("div","seal");
+    s.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M30 70 L22 98 L36 90 L44 100 L50 74 Z" fill="var(--accent)"/><path d="M70 70 L78 98 L64 90 L56 100 L50 74 Z" fill="var(--accent)"/>
+      <circle cx="50" cy="44" r="40" fill="var(--sheet)" stroke="var(--ok)" stroke-width="3"/>
+      <circle cx="50" cy="44" r="33" fill="none" stroke="var(--ok)" stroke-width="1.2" stroke-dasharray="2 3"/>
+      <text x="50" y="40" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="500" fill="var(--ink)">AB-731</text>
+      <text x="50" y="58" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="9.5" font-weight="700" fill="var(--ok)">GESLAAGD</text>
+    </svg>`;
+    const tx = el("div"); tx.append(el("b",null,"Oefenexamen geslaagd"), el("span",null,`${pct}% op ${new Date().toLocaleDateString("nl-NL")}`));
+    s.appendChild(tx); p.appendChild(s);
+  }
+  const t = el("table","brk");
+  Object.keys(TYPE_LABEL).forEach(k=>{
+    const ids = S.order.filter(i=>Q[i].t===k); if(!ids.length) return;
+    const tr = el("tr"); tr.append(el("td",null,TYPE_LABEL[k]), el("td",null,`${ids.filter(correct).length}/${ids.length}`)); t.appendChild(tr);
+  });
+  const tr = el("tr"); tr.append(el("td",null,"Tijd"), el("td",null,fmt(S.elapsed))); t.appendChild(tr);
+  p.appendChild(t);
+}
+
+function render(scroll){
+  renderSheet(); renderGrid(); renderTop(); renderSubmit(); renderResult();
+  if(scroll) $("sheet").scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+}
+function changed(scroll){ save(); render(scroll); }
+
+/* ---------- actions ---------- */
+function pick(k){
+  const i=S.cur, q=Q[i]; if(locked(i)) return;
+  if(q.t==="single") S.ans[i]=k;
+  else { const a=S.ans[i]; const at=a.indexOf(k);
+    if(at>=0) a.splice(at,1); else { a.push(k); if(a.length>q.a.length) a.shift(); } }
+  changed();
+}
+function go(d){ const p=pos()+d; if(p<0||p>=S.order.length) return; S.cur=S.order[p]; changed(true); }
+function showAnswer(){ const i=S.cur; if(S.submitted||S.checked.includes(i)) return; S.checked.push(i); changed(); }
+function toggleFlag(){ const i=S.cur, at=S.flags.indexOf(i); if(at>=0) S.flags.splice(at,1); else S.flags.push(i); changed(); }
+function submit(){ S.submitted=true; S.confirm=false; S.cur=S.order[0]; changed(); $("resultPanel").scrollIntoView({block:"start"}); }
+function restart(subset){
+  const mode = S.mode; S = fresh(subset ? subset.slice() : null); S.mode = mode; S.cur = S.order[0]; changed(true);
+}
+$("mExam").onclick=()=>{ if(S.submitted) return; S.mode="exam"; changed(); };
+$("mPrac").onclick=()=>{ if(S.submitted) return; S.mode="practice"; changed(); };
+
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="SELECT"||e.metaKey||e.ctrlKey||e.altKey) return;
+  const k=e.key.toUpperCase();
+  if(e.key==="ArrowRight"){ go(1); e.preventDefault(); }
+  else if(e.key==="ArrowLeft"){ go(-1); e.preventDefault(); }
+  else if(k==="M"){ toggleFlag(); }
+  else if(k==="T"){ showAnswer(); }
+  else { const q=Q[S.cur]; const idx = LETTERS.indexOf(k) >= 0 ? LETTERS.indexOf(k) : "12345".indexOf(e.key);
+    if(idx>=0 && q.o && idx<q.o.length) pick(idx); }
+});
+
+/* ---------- timer ---------- */
+function fmt(s){ const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+":":"")+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0"); }
+function tick(noInc){ if(!noInc && !S.submitted && !document.hidden){ S.elapsed++; if(S.elapsed%10===0) save(); } $("sTime").textContent=fmt(S.elapsed); }
+setInterval(tick,1000);
+
+if(!S.order.includes(S.cur)) S.cur = S.order[0];
+render();
+</script>
+
+</body>
+</html>

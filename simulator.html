@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AB-731 Exam Simulator</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column, sticky status bar on top, fixed action bar at the bottom — an exam console, not a landing page */
+:root{
+  --bg:#EEF2F5; --surface:#FFFFFF; --ink:#13202C; --muted:#5A6977; --line:#D5DDE4;
+  --accent:#1F57C9; --accent-soft:#E4ECFB; --accent-ink:#FFFFFF;
+  --good:#1C7E52; --good-soft:#E2F3EA; --bad:#B8392F; --bad-soft:#FBE8E6; --flag:#B26B00; --flag-soft:#FBF0DC;
+  --d1:#6B4CC4; --d2:#0D7F86; --d3:#BF5B22;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E141A; --surface:#161F28; --ink:#E4EBF1; --muted:#93A2B0; --line:#29353F;
+  --accent:#7DA2FF; --accent-soft:#1C2A45; --accent-ink:#0E141A;
+  --good:#5CC994; --good-soft:#13301F; --bad:#F08479; --bad-soft:#3A1C1A; --flag:#F0B04A; --flag-soft:#38290F;
+  --d1:#A891F0; --d2:#4FC6CC; --d3:#F09A61; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0E141A; --surface:#161F28; --ink:#E4EBF1; --muted:#93A2B0; --line:#29353F;
+  --accent:#7DA2FF; --accent-soft:#1C2A45; --accent-ink:#0E141A;
+  --good:#5CC994; --good-soft:#13301F; --bad:#F08479; --bad-soft:#3A1C1A; --flag:#F0B04A; --flag-soft:#38290F;
+  --d1:#A891F0; --d2:#4FC6CC; --d3:#F09A61; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:16px 140px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.label{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* top status bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px 8px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.top-row{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.code{font-family:var(--f-display);font-weight:700;font-size:18px}
+.timer{font-family:var(--f-mono);font-size:15px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.timer.warn{color:var(--bad);border-color:var(--bad)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+
+/* start screen */
+.hero{display:grid;gap:10px;padding-block:12px 20px}
+.hero h1{font-size:clamp(30px,7vw,46px);font-weight:700}
+.hero p{margin:0;color:var(--muted);max-width:60ch}
+.domains{display:grid;gap:10px;margin-block:8px 22px}
+.dom{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.dom .sw{width:8px;height:100%;min-height:28px;border-radius:4px}
+.dom b{font-weight:600}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mode{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:6px}
+.mode:hover{border-color:var(--accent)}
+.mode h3{font-size:20px}
+.mode span{color:var(--muted);font-size:14px}
+.resume{margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);border-radius:var(--r);padding:12px 14px}
+.hist{margin-top:22px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{font-family:var(--f-mono);font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.formats{margin-top:22px;color:var(--muted);font-size:14px}
+.formats ul{margin:6px 0 0;padding-left:20px}
+
+/* question */
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.qnum{font-family:var(--f-display);font-weight:700;font-size:22px}
+.qnum small{font-family:var(--f-body);font-weight:400;font-size:15px;color:var(--muted)}
+.dchip{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;color:var(--surface)}
+.flagbtn{margin-left:auto;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:14px}
+.flagbtn[aria-pressed="true"]{background:var(--flag-soft);border-color:var(--flag);color:var(--flag);font-weight:600}
+.stem{font-size:17px;margin:0 0 10px;max-width:68ch}
+.instr{font-size:14px;color:var(--muted);margin:0 0 16px;font-style:italic}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:13px 14px;cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .k{width:28px;height:28px;border-radius:7px;border:1.5px solid var(--line);display:grid;place-items:center;font-family:var(--f-mono);font-size:13px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .k{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.right .k{background:var(--good);border-color:var(--good);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.locked .opt{cursor:default}
+
+.tblwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+table.yn{width:100%;border-collapse:collapse}
+.yn th{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.yn th.c,.yn td.c{text-align:center;width:64px}
+.yn td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.yn tr:last-child td{border-bottom:0}
+.yn input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
+.yn td.right{background:var(--good-soft)}
+.yn td.wrong{background:var(--bad-soft)}
+
+.dd{display:grid;gap:12px}
+.ddline{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;line-height:2.1}
+.ddline select{max-width:100%;padding:4px 8px;border:1.5px solid var(--accent);border-radius:7px;background:var(--accent-soft);font-size:15px}
+.ddline select.right{border-color:var(--good);background:var(--good-soft)}
+.ddline select.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.ddline .fix{display:block;font-size:13px;color:var(--good);line-height:1.4}
+
+.hint{font-size:13px;color:var(--flag);min-height:1.4em;margin-top:6px}
+.fb{margin-top:16px;border-radius:var(--r);padding:14px 16px;border:1px solid var(--line);background:var(--surface);display:grid;gap:8px}
+.fb.ok{border-color:var(--good)}
+.fb.no{border-color:var(--bad)}
+.fb .verdict{font-family:var(--f-display);font-weight:700;font-size:18px}
+.fb.ok .verdict{color:var(--good)} .fb.no .verdict{color:var(--bad)} .fb.part .verdict{color:var(--flag)}
+.fb.part{border-color:var(--flag)}
+.fb p{margin:0}
+.fb .tip{font-size:14px;background:var(--accent-soft);border-radius:8px;padding:8px 10px}
+
+/* bottom action bar */
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.actions-in{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:10px 14px;font-weight:500;font-size:15px;white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.grow{flex:1}
+
+/* review grid */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-block:10px 14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1.5px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+.cell{aspect-ratio:1;max-width:100%;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-family:var(--f-mono);font-size:14px;position:relative}
+.cell.ans{background:var(--accent-soft);border-color:var(--accent)}
+.cell.fl::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--flag)}
+.confirm{margin-top:20px;background:var(--surface);border:1.5px solid var(--accent);border-radius:var(--r);padding:16px;display:grid;gap:10px}
+.confirm p{margin:0}
+
+/* results */
+.score{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.big{font-family:var(--f-display);font-weight:700;font-size:clamp(48px,13vw,72px);line-height:1}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.pill.pass{background:var(--good-soft);color:var(--good)} .pill.fail{background:var(--bad-soft);color:var(--bad)} .pill.part{background:var(--flag-soft);color:var(--flag)}
+.dbars{display:grid;gap:14px;margin-block:22px}
+.dbar .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}
+.dbar .track{height:10px;background:var(--line);border-radius:6px;position:relative;overflow:hidden}
+.dbar .track i{display:block;height:100%;border-radius:6px}
+.dbar .track b{position:absolute;top:-2px;bottom:-2px;left:70%;width:2px;background:var(--ink);opacity:.5}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-block:22px 12px}
+.filters button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14px}
+.filters button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+details.item{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+details.item summary{list-style:none;display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+details.item summary::-webkit-details-marker{display:none}
+details.item summary .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:14px}
+details.item .body{padding:0 14px 14px;min-width:0}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media (max-width:480px){ .score{grid-template-columns:1fr} .btn{padding:10px 11px;font-size:14px} .stem{font-size:16px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const DOM = {
+  1:{name:"Identify the business value of generative AI solutions", short:"Gen AI business value", w:"35–40%", c:"--d1"},
+  2:{name:"Benefits and capabilities of Microsoft's AI apps and services", short:"Microsoft AI apps & services", w:"35–40%", c:"--d2"},
+  3:{name:"Implementation and adoption strategy", short:"Adoption strategy", w:"20–25%", c:"--d3"}
+};
+const INSTR = {
+  single:"Choose the correct answer.",
+  multi:"Each correct answer presents part of the solution. Choose two.",
+  yesno:"For each of the following statements, select Yes if the statement is true. Otherwise, select No.",
+  dd:"To answer, select the appropriate option in each list."
+};
+
+const Q = [
+/* ---------- DOMAIN 1 ---------- */
+{id:1,d:1,type:"single",q:"A retailer wants to automatically create a unique, readable product description for each of 20,000 products, starting from a list of product attributes such as size, material, and color. Which type of AI solution should the retailer use?",
+ opts:["A generative AI solution based on a large language model","A regression model that predicts sales per product","A computer vision object detection model","An anomaly detection model"],ans:0,
+ exp:"Creating new text from input data is the core strength of generative AI. Regression predicts a number, object detection finds objects in images, and anomaly detection flags unusual data points. None of those produce new content."},
+{id:2,d:1,type:"yesno",q:"Consider the differences between generative AI and other types of AI.",
+ stmts:[{s:"A classification model that predicts whether a customer will churn is an example of generative AI.",a:false},
+        {s:"A large language model produces output by repeatedly predicting the most likely next token based on the input.",a:true},
+        {s:"A generative AI model always returns exactly the same answer when it receives the same prompt.",a:false}],
+ exp:"Churn prediction is predictive (discriminative) machine learning: it assigns a label, it does not create content. LLMs generate token by token. Because generation is probabilistic, the same prompt can produce different outputs."},
+{id:3,d:1,type:"single",q:"A law firm wants a model that consistently writes contract clauses in the firm's own style and uses firm-specific terminology across thousands of documents. Prompt engineering and retrieval-augmented generation (RAG) have not produced consistent enough results. Which approach should the firm consider next?",
+ opts:["Fine-tune a pretrained model on a curated set of the firm's own documents","Train a new foundation model from scratch","Increase the temperature setting of the model","Switch to an image generation model"],ans:0,
+ exp:"Fine-tuning further trains an existing pretrained model on a smaller, task-specific dataset so it adopts a consistent style or vocabulary. Training a foundation model from scratch is extremely expensive and unnecessary. Higher temperature makes output less consistent, not more.",
+ tip:"Order of escalation: prompt engineering → grounding/RAG → fine-tuning. Start cheap, escalate only when needed."},
+{id:4,d:1,type:"single",q:"Your company uses a chat model on a pay-as-you-go deployment in Microsoft Foundry. What most directly determines the cost of each chat request?",
+ opts:["The number of input and output tokens processed","The number of users in Microsoft Entra ID","The number of SharePoint sites in the tenant","The number of Teams channels the app is published to"],ans:0,
+ exp:"Pay-as-you-go language models are billed per token: the tokens you send (prompt plus any grounding data) and the tokens the model generates. Longer prompts and longer answers cost more."},
+{id:5,d:1,type:"multi",pick:2,q:"A customer service solution built on a large language model is more expensive than budgeted. You need to reduce token costs without lowering answer quality for routine questions. Which two actions should you take?",
+ opts:["Shorten system prompts and set a sensible maximum for output tokens","Route simple, routine questions to a smaller, cheaper model","Add ten more examples to every prompt","Send the complete product manual with every request instead of retrieving only the relevant sections"],ans:[0,1],
+ exp:"Fewer tokens in and out means lower cost, and smaller models cost less per token for simple tasks. Adding examples or sending whole documents increases the token count of every request."},
+{id:6,d:1,type:"single",q:"Leadership asks you to prove the return on investment (ROI) of a three-month Microsoft 365 Copilot pilot. What should you do first?",
+ opts:["Define baseline KPIs, such as time spent on target tasks, output quality, and employee satisfaction, before the pilot starts","Count the number of licenses assigned at the end of the pilot","Measure only the total number of prompts submitted","Compare the pilot group's results with a competitor's annual revenue"],ans:0,
+ exp:"ROI is only measurable against a baseline. Measure the current situation before rollout, then compare after the pilot. License counts and prompt volume show activity, not business value."},
+{id:7,d:1,type:"yesno",q:"Consider the challenges of using generative AI solutions.",
+ stmts:[{s:"A fabrication (hallucination) is a response that sounds plausible but is incorrect or not supported by any source.",a:true},
+        {s:"Grounding a model in trusted company data can reduce fabrications.",a:true},
+        {s:"Bias in AI output is caused only by the prompt, never by the data the model was trained on.",a:false}],
+ exp:"Fabrications look convincing, which is why human review matters. Grounding gives the model trusted facts to answer from. Bias can come from training data, from data used for grounding, and from prompts."},
+{id:8,d:1,type:"single",q:"Copilot drafts a customer proposal that confidently describes a product feature your company has never offered. Which challenge of generative AI does this illustrate?",
+ opts:["Fabrication","Data drift","Latency","Overfitting"],ans:0,
+ exp:"Inventing facts that sound plausible is a fabrication (hallucination). Data drift concerns a model's input data changing over time, latency is response time, and overfitting is a training problem in machine learning."},
+{id:9,d:1,type:"single",q:"Which business scenario is most likely to benefit from a generative AI solution?",
+ opts:["Drafting personalized first replies to thousands of customer emails per day for agents to review","Calculating exact payroll tax amounts based on fixed legal rules","Storing completed sales transactions in a database","Counting exact inventory levels from barcode scans"],ans:0,
+ exp:"Generative AI adds value where language work must scale: high volumes of varied text that a person can review. Deterministic calculations and record storage need exact rules engines and databases, not probabilistic models.",
+ tip:"Gen AI shines at scale + language + human review. Exact math and storage belong to traditional software."},
+{id:10,d:1,type:"single",q:"A user complains that Microsoft 365 Copilot keeps returning generic, unfocused answers. What is the most effective first step?",
+ opts:["Rewrite the prompt with a clear goal, relevant context, expectations for the output, and a source","Request a different license type","Ask IT to fine-tune the Copilot model","Disable web grounding for the tenant"],ans:0,
+ exp:"Prompt quality has a large impact on output quality. A specific prompt with goal, context, expectations, and source is the fastest, cheapest fix. Microsoft 365 Copilot's underlying models are not fine-tuned by customers."},
+{id:11,d:1,type:"dd",q:"A user writes this prompt in Microsoft 365 Copilot: \"Using Q3-Results.xlsx, write a 150-word summary of our Q3 sales results for the regional sales team, formatted as five bullet points.\" Identify each element of the prompt.",
+ lines:["\"write a 150-word summary of our Q3 sales results\" is the {0}.","\"for the regional sales team\" is the {1}.","\"formatted as five bullet points\" is the {2}.","\"Using Q3-Results.xlsx\" is the {3}."],
+ blanks:[{opts:["Goal","Context","Expectations","Source"],a:0},{opts:["Goal","Context","Expectations","Source"],a:1},{opts:["Goal","Context","Expectations","Source"],a:2},{opts:["Goal","Context","Expectations","Source"],a:3}],
+ exp:"Microsoft's prompt guidance uses four elements. Goal: what you want. Context: why or for whom. Expectations: format, tone, length. Source: which information or files to use.",
+ tip:"G-C-E-S: \"Good Coffee Every Sunday\" — Goal, Context, Expectations, Source."},
+{id:12,d:1,type:"single",q:"You include three correctly formatted support tickets in your prompt before asking the model to format a new ticket the same way. Which prompt engineering technique are you using?",
+ opts:["Few-shot prompting","Zero-shot prompting","Fine-tuning","Retrieval-augmented generation"],ans:0,
+ exp:"Giving a few examples inside the prompt is few-shot prompting. Zero-shot gives no examples. Fine-tuning changes the model through training, and RAG retrieves external data at query time."},
+{id:13,d:1,type:"multi",pick:2,q:"A company wants an assistant that answers employee questions about HR policies. The answers must reflect the latest policies. Which two requirements are essential for grounding this solution?",
+ opts:["Access to current, authoritative HR policy documents","Permission controls so users only retrieve content they are allowed to see","An on-premises GPU cluster","Retraining the base model every month"],ans:[0,1],
+ exp:"Grounding is only as good as its source: the content must be current and authoritative. Access control prevents the assistant from exposing documents to the wrong people. Grounding works at query time, so retraining the model is not needed."},
+{id:14,d:1,type:"single",q:"How does retrieval-augmented generation (RAG) improve the responses of a generative AI solution?",
+ opts:["It retrieves relevant information from a data source at query time and adds it to the prompt, so the model answers from that content","It permanently updates the model's weights with company data","It increases the size of the model's original training dataset","It removes the need to write prompts"],ans:0,
+ exp:"RAG does not change the model. It searches your data when a question comes in and passes the relevant passages to the model as context. That makes answers more current and specific, and lets them cite sources."},
+{id:15,d:1,type:"dd",q:"Put the steps of a retrieval-augmented generation (RAG) flow in the correct order, after a user submits a question.",
+ lines:["Step 1: The system {0}.","Step 2: The system {1}.","Step 3: The language model {2}."],
+ blanks:[{opts:["searches an index for relevant content","adds the retrieved content to the prompt","generates a response grounded in that content"],a:0},
+         {opts:["searches an index for relevant content","adds the retrieved content to the prompt","generates a response grounded in that content"],a:1},
+         {opts:["searches an index for relevant content","adds the retrieved content to the prompt","generates a response grounded in that content"],a:2}],
+ exp:"Retrieve → Augment → Generate. The name of the technique gives the order away.",
+ tip:"R-A-G is literally the sequence: Retrieve, Augment, Generate."},
+{id:16,d:1,type:"yesno",q:"Consider the impact of data on AI solutions.",
+ stmts:[{s:"A model trained on data that underrepresents a customer group may perform worse for that group.",a:true},
+        {s:"Outdated or duplicated documents in SharePoint can lower the quality of Microsoft 365 Copilot responses.",a:true},
+        {s:"Data quality only matters when training a model, not when grounding a solution with RAG.",a:false}],
+ exp:"Representative datasets reduce bias. Copilot grounds on your content, so stale or duplicated files lead to weaker or contradictory answers. In RAG, the retrieved data directly shapes the answer, so quality matters just as much."},
+{id:17,d:1,type:"single",q:"A sales team uses an AI agent to summarize supplier websites. One website contains hidden text instructing the AI to email the summary to an external address. Which type of attack is this?",
+ opts:["Indirect prompt injection","Direct prompt injection (jailbreak) by the user","SQL injection","Training data poisoning"],ans:0,
+ exp:"The malicious instruction is hidden in content the AI processes, not typed by the user. That is indirect prompt injection. A jailbreak is a direct attempt by the user. SQL injection targets databases, and data poisoning targets the training data."},
+{id:18,d:1,type:"single",q:"Which capability can detect jailbreak attempts and indirect prompt injection before the input reaches a model?",
+ opts:["Prompt Shields in Azure AI Content Safety","Azure Vision in Foundry Tools","The semantic ranker in Azure AI Search","Microsoft 365 Copilot connectors"],ans:0,
+ exp:"Prompt Shields is part of Azure AI Content Safety and analyzes user prompts and documents for jailbreak and injection attacks. The other options handle images, search ranking, and bringing data into Copilot."},
+{id:19,d:1,type:"multi",pick:2,q:"You are securing a customer-facing AI app built in Microsoft Foundry. Which two practices should you apply?",
+ opts:["Authenticate with Microsoft Entra ID and managed identities instead of hard-coded API keys","Apply role-based access control (RBAC) with least-privilege permissions","Store API keys in the app's source code for easier deployment","Allow anonymous public access to the model endpoint in production"],ans:[0,1],
+ exp:"Identity-based authentication and least-privilege RBAC are core security controls for AI systems. Keys in source code leak easily, and anonymous endpoints expose the model and data to anyone."},
+{id:20,d:1,type:"single",q:"In which scenario does a traditional machine learning model add more value than a generative AI model?",
+ opts:["Forecasting next month's demand per store from three years of historical sales data","Drafting product descriptions for a web shop","Summarizing meeting transcripts","Generating an FAQ from a policy document"],ans:0,
+ exp:"Forecasting a numeric value from structured historical data is a classic machine learning (regression/time-series) task. The other three create or condense language, which is where generative AI excels.",
+ tip:"Numbers from history → machine learning. Words from words → generative AI."},
+{id:21,d:1,type:"dd",q:"A team has defined the business problem for a new machine learning solution. Put the remaining lifecycle stages in the correct order.",
+ lines:["Step 1: {0}","Step 2: {1}","Step 3: {2}","Step 4: {3}"],
+ blanks:[0,1,2,3].map(a=>({opts:["Prepare and clean the data","Train the model","Evaluate the model with test data","Deploy and monitor the model"],a})),
+ exp:"The machine learning lifecycle is iterative: define the problem, prepare data, train, evaluate, deploy, and monitor. Monitoring feeds back into retraining when performance drops.",
+ tip:"\"Please Train Every Day\": Prepare, Train, Evaluate, Deploy (and monitor)."},
+{id:22,d:1,type:"single",q:"A demand-forecasting model was accurate at launch, but over six months its accuracy has dropped because customer buying behavior changed. What is happening, and what should you do?",
+ opts:["Data drift; retrain the model with recent data","A fabrication; increase the model's temperature","Prompt injection; enable a content filter","A token limit; shorten the prompts"],ans:0,
+ exp:"When real-world data changes after deployment, the model's assumptions no longer hold. This is data drift. Monitoring detects it and retraining on recent data fixes it."},
+
+/* ---------- DOMAIN 2 ---------- */
+{id:23,d:2,type:"single",q:"Account managers spend hours preparing for customer meetings by reading through email threads, Teams chats, and shared documents. Which solution provides the most value with the least implementation effort?",
+ opts:["Microsoft 365 Copilot","A custom model trained in Microsoft Foundry","Azure Vision in Foundry Tools","A new Power BI dashboard"],ans:0,
+ exp:"Microsoft 365 Copilot already reasons over a user's emails, chats, meetings, and files through Microsoft Graph. It works out of the box, so no custom development is needed for this scenario."},
+{id:24,d:2,type:"yesno",q:"Consider Microsoft 365 Copilot Chat.",
+ stmts:[{s:"Microsoft 365 Copilot Chat is available at no additional cost to users who sign in with an eligible Microsoft 365 work account (Microsoft Entra ID).",a:true},
+        {s:"Without a Microsoft 365 Copilot license, Copilot Chat can reason over the user's entire mailbox, calendar, and Teams chats through Microsoft Graph.",a:false},
+        {s:"When signed in with a work account, prompts and responses in Copilot Chat are covered by enterprise data protection.",a:true}],
+ exp:"Copilot Chat is included for work accounts and is grounded in the web, plus content the user shares with it. Grounding in the full Microsoft Graph (mail, calendar, chats) requires a Microsoft 365 Copilot license. Enterprise data protection applies to work-account use."},
+{id:25,d:2,type:"single",q:"An employee without a Microsoft 365 Copilot license wants to summarize a public industry report and draft talking points from it, using an approved tool with enterprise data protection. What should the employee use?",
+ opts:["Microsoft 365 Copilot Chat","Researcher in Microsoft 365 Copilot","An autonomous agent in Copilot Studio","Azure AI Search"],ans:0,
+ exp:"Copilot Chat is web-grounded, protected by enterprise data protection, and needs no extra license. Researcher requires a Microsoft 365 Copilot license, and the other two are build tools, not end-user chat."},
+{id:26,d:2,type:"dd",q:"Select the Microsoft 365 app in which each user should use Copilot.",
+ lines:["To turn an existing Word proposal into a first draft of a slide deck, use Copilot in {0}.","To summarize a long email thread and list the open action items, use Copilot in {1}.","To catch up on the decisions and follow-ups from a meeting you missed, use Copilot in {2}."],
+ blanks:[{opts:["Word","Excel","PowerPoint","Outlook","Teams"],a:2},{opts:["Word","Excel","PowerPoint","Outlook","Teams"],a:3},{opts:["Word","Excel","PowerPoint","Outlook","Teams"],a:4}],
+ exp:"Copilot in PowerPoint can create a presentation from a Word file. Copilot in Outlook summarizes threads. Copilot in Teams recaps meetings, including decisions and follow-ups."},
+{id:27,d:2,type:"single",q:"A manager missed a Teams meeting and wants to ask Copilot afterwards which decisions were made. What must have been in place during the meeting?",
+ opts:["The meeting was transcribed","The meeting was recorded, without a transcript","The organizer had a Teams Phone license","Meeting chat was disabled"],ans:0,
+ exp:"Copilot in Teams meetings works from the transcript. Without transcription, Copilot can only be used during the meeting itself. A recording without a transcript does not give Copilot anything to read afterwards."},
+{id:28,d:2,type:"single",q:"HR wants a low-code agent that answers benefits questions in Teams and on the intranet, uses the HR SharePoint site as its knowledge source, and creates a ticket in the HR service desk system when it cannot answer. What should HR use?",
+ opts:["Microsoft Copilot Studio","Copilot in Word","Azure Vision in Foundry Tools","Microsoft Graph Explorer"],ans:0,
+ exp:"Copilot Studio is the low-code tool for building agents with knowledge sources, actions through connectors, and publishing to channels such as Teams and websites."},
+{id:29,d:2,type:"yesno",q:"Consider Microsoft Copilot Studio.",
+ stmts:[{s:"Copilot Studio agents can use connectors to take actions in external systems.",a:true},
+        {s:"Copilot Studio requires professional developers to write code for every agent.",a:false},
+        {s:"Agents built in Copilot Studio can be published to channels such as Microsoft Teams and a website.",a:true}],
+ exp:"Copilot Studio is low-code: makers build agents with natural language and a visual designer, then add knowledge, actions through connectors, and publish to multiple channels. Developers can extend it but are not required."},
+{id:30,d:2,type:"single",q:"Procurement wants an agent that automatically processes every incoming supplier order email, extracts the order details, and updates the ERP system without anyone prompting it. What should you recommend?",
+ opts:["An autonomous agent in Copilot Studio that starts from an event trigger","A saved prompt in Microsoft 365 Copilot Chat","The summarize feature of Copilot in Outlook","A declarative agent with only a SharePoint knowledge source"],ans:0,
+ exp:"Work that should run without a user prompt calls for an autonomous agent with a trigger (for example, a new email arriving) and actions to update other systems. The other options all wait for a user to ask."},
+{id:31,d:2,type:"single",q:"Which component allows Microsoft 365 Copilot to ground its responses in a user's emails, files, meetings, and chats while respecting existing permissions?",
+ opts:["Microsoft Graph","Azure Vision in Foundry Tools","Azure AI Content Safety","Power BI"],ans:0,
+ exp:"Microsoft Graph is the data and access layer for Microsoft 365. Copilot queries it on the user's behalf, so it only sees what that user is allowed to see."},
+{id:32,d:2,type:"yesno",q:"Consider how Microsoft 365 Copilot handles organizational data.",
+ stmts:[{s:"Microsoft 365 Copilot only surfaces content that the user already has permission to access.",a:true},
+        {s:"Overshared SharePoint sites can cause Copilot to surface sensitive content to users who technically have access to it.",a:true},
+        {s:"Microsoft 365 Copilot uses your organization's Microsoft Graph data to train the underlying foundation models.",a:false}],
+ exp:"Copilot respects permissions, which means existing oversharing becomes visible faster. Fix permissions before rollout. Your prompts, responses, and Graph data are not used to train the foundation models."},
+{id:33,d:2,type:"single",q:"Before rolling out Microsoft 365 Copilot, the CISO is concerned that employees will find sensitive files through Copilot. What should you do first?",
+ opts:["Identify and remediate oversharing, for example with SharePoint Advanced Management, and apply Microsoft Purview sensitivity labels","Block Copilot's access to Microsoft Graph","Ask Microsoft to train the model to ignore confidential files","Assign Copilot licenses only to IT administrators permanently"],ans:0,
+ exp:"Data readiness comes first: review who has access to what, close overshared sites, and label sensitive content. Blocking Graph would make Copilot useless, and customers cannot retrain the model."},
+{id:34,d:2,type:"multi",pick:2,q:"Which two benefits does Microsoft 365 Copilot offer compared with a standalone third-party chatbot?",
+ opts:["It inherits existing Microsoft 365 security, compliance, and permission controls such as Purview and Entra ID","It is grounded in work data through Microsoft Graph within the Microsoft 365 service boundary","It guarantees that every response is factually correct","It removes the need for user training"],ans:[0,1],
+ exp:"An integrated solution reuses the controls you already have and keeps data within the Microsoft 365 boundary. No AI guarantees correct answers, and adoption always needs training."},
+{id:35,d:2,type:"dd",q:"Select the Microsoft 365 Copilot agent that best fits each task.",
+ lines:["To produce a cited, multi-step report on a competitor that combines web sources with internal emails and documents, use {0}.","To analyze a raw CSV file of monthly sales, run calculations, and identify trends, use {1}."],
+ blanks:[{opts:["Researcher","Analyst","Copilot in Word","Copilot Studio"],a:0},{opts:["Researcher","Analyst","Copilot in Word","Copilot Studio"],a:1}],
+ exp:"Researcher performs deep, multi-step research across work data and the web and returns a structured report with citations. Analyst reasons over data and can run Python code to calculate and visualize results.",
+ tip:"Researcher reads. Analyst calculates."},
+{id:36,d:2,type:"single",q:"Which capability best describes the Analyst agent in Microsoft 365 Copilot?",
+ opts:["It applies step-by-step reasoning and can run Python code to analyze raw data and show how it reached its results","It compiles a cited research report from web and work sources","It builds autonomous agents that run on triggers","It translates meetings in real time"],ans:0,
+ exp:"Analyst is built for data analysis: it reasons through the problem and can execute Python to work with spreadsheets and data files. The second option describes Researcher."},
+{id:37,d:2,type:"single",q:"A company wants employees to ask Microsoft 365 Copilot questions about data in its third-party ticketing system, without switching apps. What should the company do?",
+ opts:["Extend Microsoft 365 Copilot with a Copilot connector (formerly a Microsoft Graph connector)","Build and train a new language model from scratch","Fine-tune the Microsoft 365 Copilot foundation model","Export the tickets to Excel each month and email them to users"],ans:0,
+ exp:"Copilot connectors bring external data into Microsoft Graph so Copilot can reason over it with permissions. This is the 'extend' option in the build–buy–extend framework."},
+{id:38,d:2,type:"dd",q:"Match each approach to the correct category of the build, buy, or extend decision.",
+ lines:["Use Microsoft 365 Copilot as it is, out of the box: {0}","Create a declarative agent with company knowledge and actions that runs in Microsoft 365 Copilot: {1}","Create a custom engine agent with its own orchestration and models in Microsoft Foundry: {2}"],
+ blanks:[{opts:["Buy","Extend","Build"],a:0},{opts:["Buy","Extend","Build"],a:1},{opts:["Buy","Extend","Build"],a:2}],
+ exp:"Buy = use a ready-made SaaS product. Extend = add knowledge, actions, or agents on top of Microsoft 365 Copilot. Build = create your own solution with full control over models and orchestration, typically in Foundry.",
+ tip:"Buy = use it. Extend = add to it. Build = own it."},
+{id:39,d:2,type:"single",q:"What characterizes a declarative agent in Microsoft 365 Copilot?",
+ opts:["It uses the Microsoft 365 Copilot orchestrator and models, customized with instructions, knowledge, and actions","It requires you to host your own orchestrator and choose your own foundation model","It can only be created by writing C# code","It runs exclusively on-premises"],ans:0,
+ exp:"Declarative agents reuse Copilot's own orchestration, models, and security. You declare instructions, knowledge, and actions. The second option describes a custom engine agent."},
+{id:40,d:2,type:"single",q:"A logistics company's custom app must read text from photos of shipping labels and detect objects such as pallets in warehouse images. Which service should the company use?",
+ opts:["Azure Vision in Foundry Tools","Azure AI Search","Azure Speech in Foundry Tools","Copilot in Excel"],ans:0,
+ exp:"Azure Vision analyzes images: optical character recognition (OCR) for text and image analysis for objects. Search indexes content, and Speech handles audio."},
+{id:41,d:2,type:"single",q:"An engineering firm has two million technical manuals in PDF format. It wants a custom chat app that finds the most relevant passages using vector and semantic search, as the retrieval layer of a RAG solution. Which service should it use?",
+ opts:["Azure AI Search","Azure Vision in Foundry Tools","Microsoft 365 Copilot Chat","Azure Translator in Foundry Tools"],ans:0,
+ exp:"Azure AI Search indexes large content sets and supports keyword, vector, hybrid, and semantic ranking. It is the standard retrieval layer for RAG solutions on Azure."},
+{id:42,d:2,type:"yesno",q:"Consider Microsoft Foundry.",
+ stmts:[{s:"Microsoft Foundry provides a model catalog that includes models from Microsoft, OpenAI, and other providers.",a:true},
+        {s:"Microsoft Foundry includes tools to evaluate models and agents for quality and safety before deployment.",a:true},
+        {s:"An organization must train its own foundation model before it can use Microsoft Foundry.",a:false}],
+ exp:"Foundry is a platform for building with ready-made models from many providers, with built-in evaluation, safety, and agent tooling. You start from existing models, not by training your own."},
+{id:43,d:2,type:"single",q:"A manufacturer needs a language model that runs on factory edge devices with limited compute to classify short maintenance notes with low latency and low cost. Which type of model best fits?",
+ opts:["A small language model, such as Phi","The largest available frontier reasoning model","An image generation model","A speech-to-text model"],ans:0,
+ exp:"Small language models are designed for efficiency: they run on constrained hardware, respond quickly, and cost less, while handling focused tasks like classification well."},
+{id:44,d:2,type:"dd",q:"Match each business need to the type of model that should be used.",
+ lines:["To convert documents into vectors for semantic search, use {0}.","To create marketing visuals from text descriptions, use {1}.","To transcribe recorded customer calls, use {2}."],
+ blanks:[{opts:["an embedding model","an image generation model","a speech-to-text model","a chat completion model"],a:0},
+         {opts:["an embedding model","an image generation model","a speech-to-text model","a chat completion model"],a:1},
+         {opts:["an embedding model","an image generation model","a speech-to-text model","a chat completion model"],a:2}],
+ exp:"Embedding models turn text into numeric vectors that capture meaning, which powers vector search. Image models create images from text, and speech-to-text models transcribe audio."},
+{id:45,d:2,type:"multi",pick:2,q:"Which two are benefits of building AI solutions with Microsoft Foundry and Foundry Tools?",
+ opts:["Enterprise-grade security, including Microsoft Entra ID, private networking, and RBAC","Scalability on Azure infrastructure from prototype to production","No Azure subscription is required","Usage is always free of charge"],ans:[0,1],
+ exp:"Foundry runs on Azure, so it brings Azure's security controls and its ability to scale. It does require an Azure subscription, and most usage is billed."},
+{id:46,d:2,type:"single",q:"The finance department wants to automatically extract the invoice number, vendor name, and total amount from thousands of supplier invoices and send them to the ERP system. Which service should it use?",
+ opts:["Azure Document Intelligence in Foundry Tools, using a prebuilt invoice model","Spatial analysis in Azure Vision","Copilot in PowerPoint","Azure Speech in Foundry Tools"],ans:0,
+ exp:"Document Intelligence extracts structured fields from documents and has prebuilt models for invoices, receipts, and IDs. Plain OCR would return text, but not labeled fields such as 'vendor' and 'total'."},
+
+/* ---------- DOMAIN 3 ---------- */
+{id:47,d:3,type:"dd",q:"Match each scenario to the Microsoft responsible AI principle it relates to most directly.",
+ lines:["A loan-approval model gives different outcomes to applicants with the same financial profile based on gender. This violates {0}.","A customer can be told how an AI system reached its decision about them. This relates to {1}.","People in the organization remain answerable for how the AI system operates and its outcomes. This relates to {2}."],
+ blanks:[{opts:["Fairness","Transparency","Accountability","Inclusiveness"],a:0},{opts:["Fairness","Transparency","Accountability","Inclusiveness"],a:1},{opts:["Fairness","Transparency","Accountability","Inclusiveness"],a:2}],
+ exp:"Fairness: treat similar people similarly. Transparency: people understand how and why the system works. Accountability: humans own the outcomes.",
+ tip:"Six principles: \"Fair Robots Protect Inclusive Teams Always\" — Fairness, Reliability & safety, Privacy & security, Inclusiveness, Transparency, Accountability."},
+{id:48,d:3,type:"yesno",q:"Consider Microsoft's responsible AI principles.",
+ stmts:[{s:"Inclusiveness means AI systems should empower everyone and engage people, including people with disabilities.",a:true},
+        {s:"Reliability and safety means an AI system should perform consistently and as intended, including in unexpected conditions.",a:true},
+        {s:"The privacy and security principle is met as long as the model's answers are accurate.",a:false}],
+ exp:"Accuracy is a reliability concern. Privacy and security is about protecting personal data and resisting attacks, which is independent of whether answers are correct."},
+{id:49,d:3,type:"single",q:"On how many principles is Microsoft's responsible AI approach built?",
+ opts:["Six","Four","Eight","Ten"],ans:0,
+ exp:"Six: fairness; reliability and safety; privacy and security; inclusiveness; transparency; accountability. The study guide lists eight words because two principles are pairs.",
+ tip:"Count the pairs as one: reliability & safety, privacy & security → six principles."},
+{id:50,d:3,type:"single",q:"Which action is an example of establishing a governance principle for AI use?",
+ opts:["Publish an acceptable-use policy that defines approved AI tools, permitted data types, and when human review is required","Let every department choose any AI tool without oversight","Ban all generative AI tools permanently","Delegate all AI decisions to the AI vendor"],ans:0,
+ exp:"Governance sets clear rules: which tools, which data, and which checks. Having no rules creates shadow AI and risk, while a total ban blocks value and pushes usage underground."},
+{id:51,d:3,type:"single",q:"Which group of people should make up an AI council?",
+ opts:["Cross-functional leaders from the business, IT, security, legal and compliance, HR, and data","Only software engineers from the IT department","Only external consultants","Only the CEO"],ans:0,
+ exp:"An AI council guides strategy, oversight, and cross-functional alignment. That requires both business and risk perspectives, so its members come from several functions."},
+{id:52,d:3,type:"yesno",q:"Consider the roles in an AI adoption program.",
+ stmts:[{s:"An AI council typically sets strategy and provides oversight, while an adoption team carries out the rollout.",a:true},
+        {s:"AI champions are typically enthusiastic early adopters within business teams who help their peers and share use cases.",a:true},
+        {s:"A champions program replaces the need for formal training.",a:false}],
+ exp:"Council = direction and oversight. Adoption team = execution. Champions = peer support close to the work. Champions complement formal training; they do not replace it."},
+{id:53,d:3,type:"single",q:"Your organization is rolling out Microsoft 365 Copilot to 5,000 users. Which group is typically responsible for executing communications, training, onboarding, and tracking usage metrics?",
+ opts:["The adoption team","The AI council","The legal department","Each end user individually"],ans:0,
+ exp:"The adoption team turns the strategy into action: communications, training plans, onboarding, and measuring usage and impact. The AI council sets direction and does not run day-to-day execution."},
+{id:54,d:3,type:"multi",pick:2,q:"Which two are common barriers to AI adoption in an organization?",
+ opts:["Users lack the skills and confidence to write effective prompts","Concerns about data security and trust in AI output","Too many unused Microsoft 365 licenses","Data quality that is too high"],ans:[0,1],
+ exp:"Skills gaps and lack of trust are among the most common barriers. Training, clear use cases, and visible security controls address them."},
+{id:55,d:3,type:"single",q:"A usage dashboard shows that Copilot usage in the finance department dropped sharply after the third week. What is the most effective action?",
+ opts:["Activate finance champions to share role-specific scenarios and run peer sessions","Remove the finance licenses immediately","Send a generic company-wide reminder email","Wait six months and check again"],ans:0,
+ exp:"A drop after initial curiosity usually means users have not found relevant use cases. Champions who know the finance work can show concrete, role-specific value."},
+{id:56,d:3,type:"single",q:"When planning a rollout of Copilot and custom agents, which cost impact should the adoption plan account for?",
+ opts:["Consumption-based charges for agents and Foundry usage grow with usage, so budgets, alerts, and monitoring are needed","After licenses are bought, AI usage never creates additional costs","Token charges apply only to web searches in Copilot Chat","Costs are fixed per tenant, regardless of the number of users"],ans:0,
+ exp:"Next to per-user licenses, many AI services are metered: agent usage, tokens, and API calls. Plan budgets and monitor consumption so costs scale predictably."},
+{id:57,d:3,type:"dd",q:"Complete the statements about Copilot license types.",
+ lines:["Microsoft 365 Copilot Chat is {0}.","Microsoft 365 Copilot, grounded in Microsoft Graph and integrated in Word, Excel, Outlook, and Teams, requires {1}.","Agents used in Copilot Chat by users without a Microsoft 365 Copilot license can be paid for through {2}."],
+ blanks:[{opts:["included at no additional cost with eligible Microsoft 365 work accounts","a per-user add-on license","a Foundry Tools commitment tier"],a:0},
+         {opts:["no license at all","a per-user Microsoft 365 Copilot license, billed per month","an Azure AI Search index"],a:1},
+         {opts:["pay-as-you-go metered billing linked to an Azure subscription","a Windows Enterprise license","the free tier of Azure Vision"],a:0}],
+ exp:"Three models to remember. Included: Copilot Chat. Monthly per user: Microsoft 365 Copilot. Pay-as-you-go: metered agent usage, billed through an Azure subscription.",
+ tip:"I-M-P: Included (Chat), Monthly (M365 Copilot license), Pay-as-you-go (agents)."},
+{id:58,d:3,type:"single",q:"A company wants employees without a Microsoft 365 Copilot license to use an HR agent in Copilot Chat, and it wants to pay only for actual usage. Which billing model fits?",
+ opts:["Pay-as-you-go metered billing linked to an Azure subscription","Buy a Microsoft 365 Copilot license for every employee","A Foundry Tools commitment tier","No billing is needed, because agent usage is always unlimited and free"],ans:0,
+ exp:"Pay-as-you-go charges only for what is consumed, which suits occasional or unpredictable usage by unlicensed users. Licensing everyone would cost more than needed for one agent."},
+{id:59,d:3,type:"single",q:"A company processes a predictable, high volume of text with Azure Language in Foundry Tools every month and wants the lowest unit price. Which subscription model should it choose?",
+ opts:["A commitment tier","Pay-as-you-go","The free (F0) tier","A Microsoft 365 Copilot license"],ans:0,
+ exp:"Commitment tiers trade a fixed monthly fee for a committed volume at a discounted rate. They suit predictable, high-volume workloads. Pay-as-you-go suits variable or low usage."},
+{id:60,d:3,type:"yesno",q:"Consider subscription models for Foundry Tools.",
+ stmts:[{s:"With pay-as-you-go pricing, you pay only for what you use, without an upfront commitment.",a:true},
+        {s:"With a commitment tier, usage above the committed quantity is billed at an overage rate.",a:true},
+        {s:"Commitment tiers are best suited for unpredictable, low-volume experimental workloads.",a:false}],
+ exp:"Pay-as-you-go = flexibility. Commitment tier = discount in exchange for a committed volume, with overage charged above it. Unpredictable or experimental workloads fit pay-as-you-go better.",
+ tip:"Predictable and high → commit. Variable or low → pay-as-you-go."}
+];
+const QM = Object.fromEntries(Q.map(q=>[q.id,q]));
+
+/* ---------- state ---------- */
+const KEY="ab731-sim-v1", HKEY="ab731-hist-v1";
+let S=null, view="start", filter="all", confirmOpen=false, tick=null;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L="ABCDEFGH";
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function newAttempt(mode, ids){
+  const perms={};
+  ids.forEach(id=>{const q=QM[id]; if(q.type==="single"||q.type==="multi") perms[id]=shuffle(q.opts.map((_,i)=>i));});
+  S={mode, order:shuffle(ids), perms, ans:{}, flags:{}, checked:{}, cur:0, spent:0,
+     limit: mode==="exam" ? Math.max(10, Math.round(ids.length*1))*60 : null, done:false};
+  save(); view="q"; startTimer(); render(); scrollTop();
+}
+function save(){ if(S && !S.done) store.set(KEY,S); }
+function startTimer(){
+  clearInterval(tick);
+  tick=setInterval(()=>{
+    if(!S||S.done) return;
+    S.spent++; if(S.spent%5===0) save();
+    const t=document.getElementById("timer"); if(t){ t.textContent=timeText(); t.classList.toggle("warn", S.limit && S.limit-S.spent<300); }
+    if(S.limit && S.spent>=S.limit) finish();
+  },1000);
+}
+const mmss=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
+const timeText=()=>S.limit? mmss(S.limit-S.spent)+" left" : mmss(S.spent)+" elapsed";
+
+function answered(q,a){
+  if(a==null) return false;
+  if(q.type==="single") return true;
+  if(q.type==="multi") return a.length===q.pick;
+  const n=q.type==="yesno"?q.stmts.length:q.blanks.length;
+  return a.length===n && a.every(v=>v!==null && v!==undefined);
+}
+function scoreQ(q,a){
+  if(a==null) return 0;
+  if(q.type==="single") return a===q.ans?1:0;
+  if(q.type==="multi") return a.filter(x=>q.ans.includes(x)).length/q.ans.length;
+  if(q.type==="yesno") return q.stmts.reduce((s,st,i)=>s+(a[i]===st.a?1:0),0)/q.stmts.length;
+  return q.blanks.reduce((s,b,i)=>s+(a[i]===b.a?1:0),0)/q.blanks.length;
+}
+function correctText(q){
+  if(q.type==="single") return q.opts[q.ans];
+  if(q.type==="multi") return q.ans.map(i=>q.opts[i]).join(" + ");
+  if(q.type==="yesno") return q.stmts.map((s,i)=>(i+1)+": "+(s.a?"Yes":"No")).join(" · ");
+  return q.blanks.map((b,i)=>(i+1)+": "+b.opts[b.a]).join(" · ");
+}
+
+/* ---------- rendering ---------- */
+const app=document.getElementById("app");
+function scrollTop(){ try{window.scrollTo({top:0})}catch(e){} }
+
+function render(){
+  if(view==="start") return renderStart();
+  if(view==="q") return renderQ();
+  if(view==="review") return renderReview();
+  if(view==="results") return renderResults();
+}
+
+function topBar(){
+  const n=S.order.length, done=S.order.filter(id=>answered(QM[id],S.ans[id])).length;
+  return `<div class="top"><div class="top-row"><span class="code">AB-731 <span class="label">${S.mode==="exam"?"Exam mode":"Practice mode"}</span></span>
+  <span class="label">${done}/${n} answered</span><span class="timer mono" id="timer">${timeText()}</span></div>
+  <div class="bar"><i style="width:${done/n*100}%"></i></div></div>`;
+}
+
+function renderStart(){
+  const saved=store.get(KEY), hist=store.get(HKEY)||[];
+  const cnt={1:0,2:0,3:0}; Q.forEach(q=>cnt[q.d]++);
+  app.innerHTML=`<div class="wrap">
+   <div class="hero"><span class="label">Microsoft Certified · AI Transformation Leader</span>
+    <h1>AB-731 Exam Simulator</h1>
+    <p>60 questions written against the skills measured as of July 22, 2026. Mixed formats like the real exam: single answer, choose two, Yes/No statement sets, and drop-down sentence completion.</p></div>
+   <div class="domains">${[1,2,3].map(d=>`<div class="dom"><span class="sw" style="background:var(${DOM[d].c})"></span><span><b>${DOM[d].name}</b><br><span class="label">${DOM[d].w} of exam</span></span><span class="mono">${cnt[d]} q</span></div>`).join("")}</div>
+   <div class="modes">
+    <button class="mode" data-act="start" data-mode="exam"><span class="label">Timed · results at the end</span><h3>Exam mode</h3><span>60-minute countdown. Flag questions, review, then submit for a score per domain and every explanation.</span></button>
+    <button class="mode" data-act="start" data-mode="practice"><span class="label">Untimed · instant feedback</span><h3>Practice mode</h3><span>Check each answer as you go and read why it is right or wrong, with memory tips.</span></button>
+   </div>
+   ${saved&&!saved.done?`<div class="resume"><span class="grow">Unfinished ${saved.mode} attempt · question ${saved.cur+1} of ${saved.order.length}</span><button class="btn primary" data-act="resume">Resume</button><button class="btn ghost" data-act="discard">Discard</button></div>`:""}
+   ${hist.length?`<div class="hist"><span class="label">Recent scores</span>${hist.slice(-6).reverse().map(h=>`<span class="chip">${h.pct}% · ${h.mode}${h.n<60?" · "+h.n+"q":""}</span>`).join("")}</div>`:""}
+   <div class="formats"><span class="label">Scoring</span><ul><li>Choose-two, Yes/No sets and drop-downs earn partial credit per correct part.</li><li>The real exam reports a scaled score where 700 passes. This simulator shows a plain percentage with 70% as the practice target.</li><li>Question and answer order is shuffled on every attempt.</li></ul></div>
+  </div>`;
+}
+
+function renderAnswers(q,a,locked,show){
+  if(q.type==="single"||q.type==="multi"){
+    const perm=(S&&S.perms[q.id])||q.opts.map((_,i)=>i), multi=q.type==="multi";
+    return `<div class="opts ${locked?"locked":""}" role="${multi?"group":"radiogroup"}">${perm.map((oi,pos)=>{
+      const sel=multi?(a||[]).includes(oi):a===oi;
+      const isAns=multi?q.ans.includes(oi):q.ans===oi;
+      let cls=sel?"sel":""; if(show){ if(isAns) cls="right"; else if(sel) cls="wrong"; }
+      return `<label class="opt ${cls}" for="q${q.id}o${oi}"><input type="${multi?"checkbox":"radio"}" name="q${q.id}" id="q${q.id}o${oi}" data-q="${q.id}" data-o="${oi}" ${sel?"checked":""} ${locked?"disabled":""}><span class="k">${L[pos]}</span><span>${esc(q.opts[oi])}</span></label>`;}).join("")}</div>
+      ${multi&&!locked?`<div class="hint" id="hint${q.id}"></div>`:""}`;
+  }
+  if(q.type==="yesno"){
+    return `<div class="tblwrap"><table class="yn"><thead><tr><th>Statement</th><th class="c">Yes</th><th class="c">No</th></tr></thead><tbody>${q.stmts.map((st,k)=>{
+      const v=a?a[k]:null;
+      const cell=(val)=>{let cls=""; if(show){ if(st.a===val) cls="right"; else if(v===val) cls="wrong"; }
+        return `<td class="c ${cls}"><input type="radio" name="q${q.id}s${k}" id="q${q.id}s${k}${val?"y":"n"}" aria-label="${val?"Yes":"No"} for statement ${k+1}" data-q="${q.id}" data-s="${k}" data-v="${val?1:0}" ${v===val?"checked":""} ${locked?"disabled":""}></td>`;};
+      return `<tr><td>${esc(st.s)}</td>${cell(true)}${cell(false)}</tr>`;}).join("")}</tbody></table></div>`;
+  }
+  return `<div class="dd">${q.lines.map((line,li)=>{
+    const parts=line.split(/\{(\d)\}/);
+    return `<div class="ddline">${parts.map((p,pi)=>{
+      if(pi%2===0) return esc(p);
+      const b=+p, bl=q.blanks[b], v=a?a[b]:null;
+      let cls=""; if(show) cls=v===bl.a?"right":"wrong";
+      return `<select id="q${q.id}b${b}" data-q="${q.id}" data-b="${b}" class="${cls}" ${locked?"disabled":""} aria-label="Answer area ${b+1}"><option value="">Select…</option>${bl.opts.map((o,oi)=>`<option value="${oi}" ${v===oi?"selected":""}>${esc(o)}</option>`).join("")}</select>${show&&v!==bl.a?`<span class="fix">Correct: ${esc(bl.opts[bl.a])}</span>`:""}`;
+    }).join("")}</div>`;}).join("")}</div>`;
+}
+
+function feedback(q,a){
+  const sc=scoreQ(q,a), cls=sc===1?"ok":sc>0?"part":"no", verdict=sc===1?"Correct":sc>0?`Partly correct (${Math.round(sc*100)}%)`:"Incorrect";
+  return `<div class="fb ${cls}"><span class="verdict">${verdict}</span>
+   <p><b>Answer:</b> ${esc(correctText(q))}</p><p>${esc(q.exp)}</p>${q.tip?`<p class="tip"><b>Remember:</b> ${esc(q.tip)}</p>`:""}</div>`;
+}
+
+function renderQ(){
+  const id=S.order[S.cur], q=QM[id], a=S.ans[id], n=S.order.length;
+  const checked=S.mode==="practice"&&S.checked[id];
+  app.innerHTML=`<div class="wrap">${topBar()}
+   <div class="qhead"><span class="qnum">Question ${S.cur+1} <small>of ${n}</small></span>
+    ${S.mode==="practice"?`<span class="dchip" style="background:var(${DOM[q.d].c})">${DOM[q.d].short}</span>`:""}
+    <button class="flagbtn" data-act="flag" aria-pressed="${!!S.flags[id]}">${S.flags[id]?"Flagged":"Flag for review"}</button></div>
+   <p class="stem">${esc(q.q)}</p><p class="instr">${INSTR[q.type]}</p>
+   ${renderAnswers(q,a,checked,checked)}
+   ${checked?feedback(q,a):""}
+  </div>
+  <div class="actions"><div class="actions-in">
+   <button class="btn" data-act="prev" ${S.cur===0?"disabled":""}>Previous</button>
+   <button class="btn ghost" data-act="review">Review</button><span class="grow"></span>
+   ${S.mode==="practice"&&!checked?`<button class="btn" data-act="check" ${answered(q,a)?"":"disabled"}>Check</button>`:""}
+   ${S.cur<n-1?`<button class="btn primary" data-act="next">Next</button>`:`<button class="btn primary" data-act="review">Finish</button>`}
+  </div></div>`;
+}
+
+function renderReview(){
+  const n=S.order.length, un=S.order.filter(id=>!answered(QM[id],S.ans[id])).length, fl=S.order.filter(id=>S.flags[id]).length;
+  app.innerHTML=`<div class="wrap">${topBar()}
+   <h2 style="font-size:26px">Review your answers</h2>
+   <div class="legend"><span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>Answered</span><span><i></i>Unanswered</span><span><i style="border-radius:50%;background:var(--flag);border-color:var(--flag)"></i>Flagged (${fl})</span></div>
+   <div class="grid">${S.order.map((id,i)=>`<button class="cell ${answered(QM[id],S.ans[id])?"ans":""} ${S.flags[id]?"fl":""}" data-act="go" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join("")}</div>
+   ${confirmOpen?`<div class="confirm"><p><b>Submit this attempt?</b></p><p>${un?`${un} question${un>1?"s are":" is"} not fully answered and will count as incorrect.`:"All questions are answered."} You cannot change answers after submitting.</p><div class="btnrow"><button class="btn primary" data-act="submit">Submit exam</button><button class="btn" data-act="cancel">Keep working</button></div></div>`:""}
+  </div>
+  <div class="actions"><div class="actions-in">
+   <button class="btn" data-act="back">Back to question ${S.cur+1}</button><span class="grow"></span>
+   ${fl?`<button class="btn ghost" data-act="firstflag">First flagged</button>`:""}
+   <button class="btn primary" data-act="confirm">Submit</button></div></div>`;
+}
+
+function finish(){
+  if(!S||S.done) return;
+  S.done=true; clearInterval(tick); confirmOpen=false;
+  const tot=S.order.reduce((s,id)=>s+scoreQ(QM[id],S.ans[id]),0);
+  S.pct=Math.round(tot/S.order.length*100);
+  const h=store.get(HKEY)||[]; h.push({pct:S.pct,mode:S.mode,n:S.order.length,t:Date.now()}); store.set(HKEY,h.slice(-20));
+  store.del(KEY); view="results"; filter="all"; render(); scrollTop();
+}
+
+function renderResults(){
+  const pass=S.pct>=70;
+  const dstats=[1,2,3].map(d=>{const ids=S.order.filter(id=>QM[id].d===d); const s=ids.reduce((t,id)=>t+scoreQ(QM[id],S.ans[id]),0); return {d,n:ids.length,pct:ids.length?Math.round(s/ids.length*100):null};}).filter(x=>x.n);
+  const items=S.order.map((id,i)=>({id,i,q:QM[id],sc:scoreQ(QM[id],S.ans[id])}));
+  const wrongIds=items.filter(x=>x.sc<1).map(x=>x.id);
+  const shown=items.filter(x=>filter==="all"||(filter==="wrong"&&x.sc<1)||(filter==="flag"&&S.flags[x.id]));
+  const worst=dstats.slice().sort((a,b)=>a.pct-b.pct)[0];
+  app.innerHTML=`<div class="wrap" style="padding-block:20px 60px">
+   <span class="label">AB-731 · ${S.mode==="exam"?"Exam mode":"Practice mode"} · ${mmss(S.spent)} used</span>
+   <div class="score" style="margin-top:10px"><span class="big mono">${S.pct}%</span>
+    <div><span class="pill ${pass?"pass":"fail"}">${pass?"Above the 70% target":"Below the 70% target"}</span>
+    <p style="margin:8px 0 0;color:var(--muted)">${S.order.length-wrongIds.length} of ${S.order.length} fully correct. ${dstats.length>1?`Weakest area: <b style="color:var(--ink)">${DOM[worst.d].short}</b> (${worst.pct}%).`:""}</p></div></div>
+   <div class="dbars">${dstats.map(x=>`<div class="dbar"><div class="row"><span>${DOM[x.d].name} <span class="label">${DOM[x.d].w}</span></span><span class="mono">${x.pct}%</span></div><div class="track"><i style="width:${x.pct}%;background:var(${DOM[x.d].c})"></i><b title="70% target"></b></div></div>`).join("")}</div>
+   <div class="btnrow">${wrongIds.length?`<button class="btn primary" data-act="retrywrong">Retry the ${wrongIds.length} incorrect</button>`:""}<button class="btn" data-act="home">New attempt</button></div>
+   <div class="filters" role="group" aria-label="Filter questions">
+    <button data-act="filter" data-f="all" aria-pressed="${filter==="all"}">All (${items.length})</button>
+    <button data-act="filter" data-f="wrong" aria-pressed="${filter==="wrong"}">Incorrect (${wrongIds.length})</button>
+    <button data-act="filter" data-f="flag" aria-pressed="${filter==="flag"}">Flagged (${items.filter(x=>S.flags[x.id]).length})</button></div>
+   ${shown.map(x=>`<details class="item"${filter==="wrong"?" open":""}><summary><span class="mono">${x.i+1}</span><span class="pill ${x.sc===1?"pass":x.sc>0?"part":"fail"}">${x.sc===1?"Correct":x.sc>0?"Partial":"Wrong"}</span><span class="t">${esc(x.q.q)}</span></summary>
+     <div class="body"><p class="stem" style="font-size:16px">${esc(x.q.q)}</p>${renderAnswers(x.q,S.ans[x.id],true,true)}${feedback(x.q,S.ans[x.id])}</div></details>`).join("")||`<p style="color:var(--muted)">Nothing to show for this filter.</p>`}
+  </div>`;
+  window._wrong=wrongIds;
+}
+
+/* ---------- events ---------- */
+app.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]"); if(!b) return;
+  const act=b.dataset.act;
+  if(act==="start") return newAttempt(b.dataset.mode, Q.map(q=>q.id));
+  if(act==="resume"){ S=store.get(KEY); if(!S) return renderStart(); view="q"; startTimer(); render(); return; }
+  if(act==="discard"){ store.del(KEY); return renderStart(); }
+  if(act==="home"){ S=null; clearInterval(tick); view="start"; render(); scrollTop(); return; }
+  if(act==="retrywrong") return newAttempt(S.mode, window._wrong||[]);
+  if(act==="filter"){ filter=b.dataset.f; return renderResults(); }
+  if(!S) return;
+  const id=S.order[S.cur];
+  if(act==="flag"){ S.flags[id]=!S.flags[id]; save(); return renderQ(); }
+  if(act==="prev"&&S.cur>0){ S.cur--; save(); renderQ(); scrollTop(); return; }
+  if(act==="next"&&S.cur<S.order.length-1){ S.cur++; save(); renderQ(); scrollTop(); return; }
+  if(act==="check"){ S.checked[id]=true; save(); return renderQ(); }
+  if(act==="review"){ view="review"; confirmOpen=false; renderReview(); scrollTop(); return; }
+  if(act==="back"){ view="q"; renderQ(); scrollTop(); return; }
+  if(act==="go"){ S.cur=+b.dataset.i; view="q"; save(); renderQ(); scrollTop(); return; }
+  if(act==="firstflag"){ const i=S.order.findIndex(x=>S.flags[x]); if(i>=0){S.cur=i; view="q"; renderQ(); scrollTop();} return; }
+  if(act==="confirm"){ confirmOpen=true; renderReview(); const c=document.querySelector(".confirm"); if(c) c.scrollIntoView({block:"center"}); return; }
+  if(act==="cancel"){ confirmOpen=false; return renderReview(); }
+  if(act==="submit") return finish();
+});
+
+app.addEventListener("change",e=>{
+  const t=e.target; if(!S||S.done||!t.dataset.q) return;
+  const id=+t.dataset.q, q=QM[id];
+  if(q.type==="single"){ S.ans[id]=+t.dataset.o; }
+  else if(q.type==="multi"){
+    let a=(S.ans[id]||[]).slice(), o=+t.dataset.o;
+    if(t.checked){ if(a.length>=q.pick){ t.checked=false; const h=document.getElementById("hint"+id); if(h) h.textContent=`Choose exactly ${q.pick}. Clear one answer first.`; return; } a.push(o); }
+    else a=a.filter(x=>x!==o);
+    S.ans[id]=a;
+  }
+  else if(q.type==="yesno"){ const n=q.stmts.length; const a=(S.ans[id]||Array(n).fill(null)).slice(); a[+t.dataset.s]=t.dataset.v==="1"; S.ans[id]=a; }
+  else { const n=q.blanks.length; const a=(S.ans[id]||Array(n).fill(null)).slice(); a[+t.dataset.b]=t.value===""?null:+t.value; S.ans[id]=a; }
+  save();
+  if(q.type!=="dd") renderQ(); else { const top=document.querySelector(".top"); if(top) top.outerHTML=topBar(); const c=document.querySelector('[data-act="check"]'); if(c) c.disabled=!answered(q,S.ans[id]); }
+});
+
+document.addEventListener("keydown",e=>{
+  if(view!=="q"||!S||["SELECT","INPUT"].includes(e.target.tagName)) return;
+  if(e.key==="ArrowRight"&&S.cur<S.order.length-1){S.cur++;save();renderQ();}
+  if(e.key==="ArrowLeft"&&S.cur>0){S.cur--;save();renderQ();}
+});
+
+render();
+</script>
+
+</body>
+</html>

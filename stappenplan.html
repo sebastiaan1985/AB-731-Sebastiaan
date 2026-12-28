@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stappenplan Microsoft AI-examens (AB-730 / AB-731)</title>
+<style>
+:root{--bg:#f6f7f9;--sheet:#fff;--ink:#18212d;--muted:#5b6778;--line:#dde2ea;--accent:#1f5f8b;--soft:#eef4f9}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--sheet:#171e28;--ink:#e6ebf2;--muted:#9aa6b6;--line:#2a3443;--accent:#5aa2d6;--soft:#1b2633}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+main{max-width:820px;margin:24px auto;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:32px clamp(18px,5vw,48px)}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 6px}
+h2{font-size:1.25rem;margin:34px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.meta{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:.93rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-weight:600}
+.tbl{overflow-x:auto}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px;white-space:pre-wrap;font:13.5px/1.5 Consolas,ui-monospace,monospace}
+li{margin:4px 0}
+ul.check{list-style:none;padding-left:0}
+ul.check li::before{content:"☐ ";font-size:1.1em}
+a{color:var(--accent)}
+.note{background:var(--soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:6px}
+@media print{body{background:#fff}main{border:0;margin:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Stappenplan Microsoft AI-examens (AB-730 / AB-731)</h1>
+<p class="meta">16 november 2026 · Sebastiaan van der Meer</p>
+
+<p>Hoi Dennis, dit is de aanpak die ik zelf heb gebruikt voor AB-730 en AB-731. Je leert eerst de stof bij Microsoft, meet daarna waar je staat en laat dan met Claude een oefenquiz van ongeveer 100 vragen bouwen in de vraagstijl van Microsoft. Door die quiz te 'spelen' ga je de stof echt begrijpen, in plaats van antwoorden te onthouden.</p>
+
+<h2>Onthoud: LOVES</h2>
+<ul>
+<li><strong>L – Learn</strong>: lees de studiegids en doorloop de leerpaden op learn.microsoft.com</li>
+<li><strong>O – Oefenexamen</strong>: doe de gratis Practice Assessment van Microsoft als nulmeting</li>
+<li><strong>V – Video's</strong>: kies 3 tot 5 goede YouTube-video's en haal de transcripten op</li>
+<li><strong>E – Examenquiz</strong>: laat Claude daar een quiz van ±100 vragen in Microsoft-stijl van maken</li>
+<li><strong>S – Spelen tot je scoort</strong>: oefen tot je stabiel boven de 90% zit, en doe dan het echte examen</li>
+</ul>
+<p>Wie zijn examen LOVES, haalt het.</p>
+
+<h2>De twee examens in één oogopslag</h2>
+<div class="tbl"><table>
+<thead><tr><th>Examen</th><th>Voor wie</th><th>Domeinen (gewicht)</th><th>Slagen</th></tr></thead>
+<tbody>
+<tr><td>AB-730 AI Business Professional</td><td>Gebruikers van Microsoft 365 Copilot</td><td>1. Basis generatieve AI 25–30% · 2. Prompts en chats 20–25% · 3. Content en samenwerking 20–25% · 4. Agents 20–25%</td><td>700 van 1000</td></tr>
+<tr><td>AB-731 AI Transformation Leader</td><td>Leidinggevenden en adviseurs die AI-adoptie sturen</td><td>1. Businesswaarde van generatieve AI 35–40% · 2. AI-apps en -diensten van Microsoft 35–40% · 3. Implementatie en adoptie 20–25%</td><td>700 van 1000</td></tr>
+</tbody></table></div>
+<p class="note">Let op: AB-730 is per 20 oktober 2026 vernieuwd, met agents als vierde domein. Kijk daarom altijd naar de datum bovenaan de studiegids voordat je begint.</p>
+<p>Ezelsbruggetje: <strong>730 = de Doener, 731 = de Denker.</strong></p>
+
+<h2>Stap 1 – Learn (L)</h2>
+<p>Doel: weten wat er getoetst wordt en alle stof één keer volledig zien.</p>
+<ol>
+<li>Open de studiegids van je examen (links onderaan dit document).</li>
+<li>Noteer de domeinen en hun gewicht. Dat is je checklist voor de rest van het traject.</li>
+<li>Doorloop de leerpaden via de examenpagina, onder 'Two ways to prepare'. Lees van begin tot eind en sla niets over.</li>
+<li>Schrijf per module drie kernpunten op in je eigen woorden. Noteer getallen, limieten en namen van knoppen apart: die worden graag gevraagd.</li>
+</ol>
+<p>Tijd: ongeveer 4 tot 7 uur, verspreid over 2 tot 3 dagen.</p>
+
+<h2>Stap 2 – Oefenexamen (O)</h2>
+<p>Doel: een eerlijke nulmeting, en de vraagstijl van Microsoft leren kennen.</p>
+<ol>
+<li>Doe de gratis Practice Assessment. Voor AB-731 is dat aka.ms/AB731-PA. Voor AB-730 linkt de studiegids er op dit moment geen; kijk op de examenpagina of er een beschikbaar is.</li>
+<li>Probeer ook de Exam sandbox (aka.ms/examdemo). Daar oefen je de knoppen en vraagtypes van het echte examen, zoals slepen en volgorde bepalen.</li>
+<li>Noteer je score per domein. Je twee zwakste domeinen krijgen straks extra vragen in je quiz.</li>
+</ol>
+<p>Doe dit pas na stap 1. Dan zegt je score echt iets over wat je nog mist.</p>
+
+<h2>Stap 3 – Video's en transcripten (V)</h2>
+<ol>
+<li>Zoek op YouTube op 'AB-730 exam prep' of 'AB-731 exam prep'. Begin bij de officiële Exam Readiness Zone van Microsoft (voor AB-731: aka.ms/AB731-ExamPrep).</li>
+<li>Kies 3 tot 5 video's die recent zijn (na de laatste update van de studiegids), de domeinen uitleggen en liefst oefenvragen met uitleg bevatten.</li>
+<li>Haal het transcript op: open de video, klap de beschrijving uit ('...meer'), klik op 'Transcript weergeven', selecteer alles en kopieer. Dat gaat het makkelijkst op een laptop.</li>
+<li>Zet elk transcript in een tekstbestand, met de titel en de link van de video erboven.</li>
+</ol>
+<p>Goed om te weten:</p>
+<ul>
+<li>Claude kan zelf geen video's bekijken. Het transcript is dus de bron.</li>
+<li>Sla video's en sites over die beweren de 'echte examenvragen' te laten zien (zogenaamde dumps). Dat is in strijd met de examenregels van Microsoft en kan je je certificaat kosten. Kies video's die de stof uitleggen.</li>
+</ul>
+
+<h2>Stap 4 – Examenquiz (E)</h2>
+<p>Laat Claude van je transcripten en de studiegids een quiz van ongeveer 100 vragen bouwen. Heb je de skill 'Microsoft-examentrainer', dan zeg je alleen: 'Maak een examenquiz voor AB-730' en plak je transcripten. Zonder skill gebruik je deze prompt:</p>
+<pre>Ik bereid me voor op examen [AB-730 / AB-731]. Hieronder staan transcripten van [aantal] YouTube-video's.
+Haal de officiële studiegids op learn.microsoft.com op en controleer alle feiten daartegen.
+Maak een interactieve oefenquiz van 100 originele vragen, verdeeld volgens de domeingewichten, in de vraagstijl van Microsoft:
+meerkeuze, meerdere antwoorden, Ja/Nee-reeksen, slepen en koppelen, volgorde en aanvulzinnen.
+Geef per vraag uitleg, waarom de andere opties fout zijn, en de bron.
+Maak er één HTML-bestand van met een timer, score per domein en een knop om fouten opnieuw te oefenen.
+Mijn zwakste domeinen uit het oefenexamen zijn: [...].
+
+[transcripten]</pre>
+<p>De vraagtypes in de quiz:</p>
+<div class="tbl"><table>
+<thead><tr><th>Vraagtype</th><th>Hoe het werkt</th><th>Aandeel</th></tr></thead>
+<tbody>
+<tr><td>Meerkeuze</td><td>Scenario met 4 opties, één goed</td><td>±40%</td></tr>
+<tr><td>Meerdere antwoorden</td><td>'Kies 2' of 'Kies 3'</td><td>±15%</td></tr>
+<tr><td>Ja/Nee-reeks</td><td>Eén scenario met 3 stellingen, elk Ja of Nee</td><td>±15%</td></tr>
+<tr><td>Slepen en koppelen</td><td>Begrippen naar het juiste vak slepen</td><td>±15%</td></tr>
+<tr><td>Volgorde</td><td>Stappen in de juiste volgorde zetten</td><td>±10%</td></tr>
+<tr><td>Aanvulzin</td><td>Een zin afmaken met een keuzelijst</td><td>±5%</td></tr>
+</tbody></table></div>
+<p>Daar let je op bij de kwaliteit:</p>
+<ul>
+<li>De foute antwoorden zijn geloofwaardig: goed in een ander scenario, half waar, of een veelgemaakte misvatting. Je kunt ze dus niet wegstrepen zonder de stof te kennen.</li>
+<li>Het goede antwoord staat niet steeds op dezelfde plek.</li>
+<li>Alle vragen zijn zelf geformuleerd, geen kopie van een video.</li>
+</ul>
+
+<h2>Stap 5 – Spelen tot je scoort (S)</h2>
+<ol>
+<li><strong>Ronde 1, oefenmodus</strong>: speel met 'Toon juiste antwoord' aan. Lees ook de uitleg bij vragen die je goed had; soms was het geluk.</li>
+<li><strong>Ronde 2, examenmodus</strong>: met timer en zonder hulp.</li>
+<li><strong>Na elke ronde</strong>: oefen je fouten tot alles goed is. Leg elke fout in één zin in je eigen woorden uit.</li>
+<li><strong>Extra set</strong>: vraag Claude om 20 tot 30 nieuwe vragen over je zwakste domeinen.</li>
+<li><strong>Klaar?</strong> Vuistregel: twee keer achter elkaar 90% of hoger op een geschudde quiz, en de Practice Assessment opnieuw 80% of hoger.</li>
+<li><strong>Dag voor het examen</strong>: alleen nog je fouten en je ezelsbruggetjes. Geen nieuwe stof meer.</li>
+</ol>
+
+<h2>Planning in twee weken (voorbeeld)</h2>
+<div class="tbl"><table>
+<thead><tr><th>Dag</th><th>Wat</th><th>Tijd</th></tr></thead>
+<tbody>
+<tr><td>1 t/m 3</td><td>Learn: studiegids en leerpaden</td><td>2 uur per dag</td></tr>
+<tr><td>4</td><td>Practice Assessment en sandbox</td><td>1 uur</td></tr>
+<tr><td>5</td><td>Video's kiezen en transcripten verzamelen</td><td>1,5 uur</td></tr>
+<tr><td>6</td><td>Quiz laten bouwen en eerste ronde spelen</td><td>1,5 uur</td></tr>
+<tr><td>7 t/m 12</td><td>Oefenen, fouten herhalen, extra set zwakke domeinen</td><td>30 tot 45 minuten per dag</td></tr>
+<tr><td>13</td><td>Practice Assessment opnieuw</td><td>1 uur</td></tr>
+<tr><td>14</td><td>Examen</td><td></td></tr>
+</tbody></table></div>
+
+<h2>Checklist</h2>
+<ul class="check">
+<li>Studiegids gelezen en domeinen genoteerd</li>
+<li>Leerpaden afgerond</li>
+<li>Practice Assessment gedaan (nulmeting: ...%)</li>
+<li>Exam sandbox geprobeerd</li>
+<li>3 tot 5 transcripten verzameld</li>
+<li>Quiz van ±100 vragen gebouwd</li>
+<li>Twee keer 90% of hoger op de quiz</li>
+<li>Examen ingepland</li>
+</ul>
+
+<h2>Links</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ab-730">Studiegids AB-730: AI Business Professional</a></li>
+<li><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ab-731">Studiegids AB-731: AI Transformation Leader</a></li>
+<li><a href="https://learn.microsoft.com/en-us/credentials/certifications/exams/AB-730">Examenpagina AB-730 (leerpaden)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/credentials/certifications/exams/AB-731">Examenpagina AB-731 (leerpaden)</a></li>
+<li><a href="http://aka.ms/AB731-PA">Practice Assessment AB-731</a></li>
+<li><a href="https://aka.ms/examdemo">Exam sandbox</a></li>
+<li><a href="https://learn.microsoft.com/en-us/shows/exam-readiness-zone/">Exam Readiness Zone (video's van Microsoft)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/credentials/support/exam-duration-exam-experience">Examenduur en vraagtypes</a></li>
+</ul>
+</main>
+</body>
+</html>
